@@ -2,7 +2,7 @@
 
 # ⚡ Ammar Abdelfattah — AI Engineering & Systems Portfolio
 
-### Interactive web showcase · engineering slide deck · open-source projects
+### Interactive web showcase · engineering slide deck · engineering projects
 
 [![Live Portfolio](https://img.shields.io/badge/Live_Portfolio-06B6D4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://marbdalftah72-spec.github.io/portfolio/)
 [![Slide Deck](https://img.shields.io/badge/Slide_Deck-8B5CF6?style=for-the-badge)](https://marbdalftah72-spec.github.io/portfolio/presentation.html)
@@ -26,7 +26,7 @@
 
 ## 👨‍💻 About
 
-- 🎓 Undergraduate **Artificial Intelligence Engineering** student, Faculty of Engineering — **New Ismailia National University (NINU)**.
+- 🎓 **Artificial Intelligence Engineer** — Faculty of Engineering, **New Ismailia National University (NINU)**.
 - 🔬 Works across the stack: physical hardware execution (datapath, ALU, micro-operations, control units) and the mathematics behind modern AI (CNNs, LSTMs, Transformers, reinforcement learning).
 - 🏆 Certified in **AI Applications** — The British University in Egypt (BUE) / UIEM.
 
@@ -65,6 +65,9 @@
 portfolio/
 ├── index.html                    # Interactive portfolio site (responsive, dark theme)
 ├── presentation.html             # 6-slide deck (1920×1080)
+├── 404.html                      # Branded not-found page for GitHub Pages
+├── robots.txt                    # Crawler rules + sitemap pointer
+├── sitemap.xml                   # Indexable Pages URLs
 ├── Ammar_Portfolio_LinkedIn.pdf  # Exported PDF deck
 └── README.md
 ```
