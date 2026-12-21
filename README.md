@@ -88,3 +88,18 @@ Or open `index.html` / `presentation.html` directly in any modern browser.
 ---
 
 <div align="center"><sub>© 2026 Ammar Abdelfattah · Hosted with GitHub Pages</sub></div>
+
+
+---
+
+## 🖼️ Project Snapshot
+
+<div align="center">
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:232526,100:414345&height=160&section=header&text=Ammar%20Abdelfattah%20Portfolio&fontSize=34&fontColor=ffffff&animation=fadeIn" alt="Portfolio cover" width="100%" />
+
+<a href="https://github.com/marbdalftah72-spec/portfolio"><img src="https://github-readme-stats.vercel.app/api/pin/?username=marbdalftah72-spec&repo=portfolio&theme=tokyonight&hide_border=true" alt="Portfolio card" /></a>
+
+**[🌐 Live Portfolio](https://marbdalftah72-spec.github.io/portfolio/)**
+
+</div>
