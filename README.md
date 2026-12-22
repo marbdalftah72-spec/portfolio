@@ -59,6 +59,26 @@
 | [Enterprise-Network-Design-Cisco-Packet-Tracer](https://github.com/marbdalftah72-spec/Enterprise-Network-Design-Cisco-Packet-Tracer) | 3-tier network: OSPFv2, inter-VLAN routing, NAT, EtherChannel, port security |
 | [Automatic-Sensor-Gate-Embedded-System](https://github.com/marbdalftah72-spec/Automatic-Sensor-Gate-Embedded-System) | Gate barrier: ultrasonic profiling, PIR motion detection, servo control |
 
+## 🧩 More engineering projects
+
+| Repository | What it shows |
+|---|---|
+| [inventory-optimization-rl](https://github.com/marbdalftah72-spec/inventory-optimization-rl) | Warehouse control solved by Q-learning, DQN and PPO written from scratch in NumPy. |
+| [Advanced-Machine-Learning-Suite](https://github.com/marbdalftah72-spec/Advanced-Machine-Learning-Suite) | Churn benchmark, tabular Q-learning and DQN in one executable notebook with measured results. |
+| [pose-estimation-lab](https://github.com/marbdalftah72-spec/pose-estimation-lab) | Human pose estimation laboratory in pure Python: COCO-17 keypoint geometry, skeleton topologies, normalization and filtering. |
+| [ocr-document-platform](https://github.com/marbdalftah72-spec/ocr-document-platform) | OCR recognition pipeline with layout analysis, TF-IDF search, six export formats and SQLite persistence. |
+| [object-tracking-platform](https://github.com/marbdalftah72-spec/object-tracking-platform) | Multi-object tracking in pure Python: IoU and centroid association, Kalman-style motion prediction, NMS and zones. |
+| [ml-experiment-tracking-platform](https://github.com/marbdalftah72-spec/ml-experiment-tracking-platform) | Experiment and run tracking in pure Python: typed parameters and search spaces, time-series metrics. |
+| [logistics-route-optimization](https://github.com/marbdalftah72-spec/logistics-route-optimization) | Vehicle-routing platform in Python: TSP improvement, capacitated VRP, time-window scheduling and costing. |
+| [iot-sensor-analytics](https://github.com/marbdalftah72-spec/iot-sensor-analytics) | IoT sensor fleet analytics in pure Python: device and sensor registry, validated ingestion and SQLite persistence. |
+
+<div align="center">
+<a href="https://github.com/marbdalftah72-spec/pose-estimation-lab"><img src="https://github-readme-stats.vercel.app/api/pin/?username=marbdalftah72-spec&amp;repo=pose-estimation-lab&amp;theme=tokyonight&amp;hide_border=true" alt="Pose Estimation Lab card" /></a>
+<a href="https://github.com/marbdalftah72-spec/ocr-document-platform"><img src="https://github-readme-stats.vercel.app/api/pin/?username=marbdalftah72-spec&amp;repo=ocr-document-platform&amp;theme=tokyonight&amp;hide_border=true" alt="OCR Document Platform card" /></a>
+</div>
+
+**[Browse all repositories](https://github.com/marbdalftah72-spec?tab=repositories)**
+
 ## 🛠️ Repository structure
 
 ```text
