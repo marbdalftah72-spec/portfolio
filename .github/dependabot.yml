@@ -1,0 +1,33 @@
+# Dependabot configuration for the portfolio repository.
+#
+# This is a static GitHub Pages site (plain HTML/CSS/JavaScript, no bundler):
+# the repository currently has no package manifest (no package.json,
+# requirements.txt, or Gemfile), so there are no application dependencies
+# for Dependabot to update yet. Adding an ecosystem entry without its
+# manifest only produces Dependabot configuration errors.
+#
+# The one ecosystem that applies today is GitHub Actions: as soon as a
+# workflow file lands under .github/workflows/, Dependabot will keep the
+# actions it uses up to date with weekly pull requests.
+#
+# When a real manifest is added to this repository, add a matching entry
+# below (for example "npm" for package.json or "pip" for requirements.txt)
+# pointing at the directory that contains that manifest.
+
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "github-actions"
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
