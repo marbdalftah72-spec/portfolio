@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ميزانية الشهر</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{min-height:100vh;background:#071d13;color:#d9f2e4;padding:28px 16px;display:flex;flex-direction:column;align-items:center}
+h1{font-size:26px;color:#34d399;margin-bottom:4px}
+p.sub{color:#6fae92;margin-bottom:18px}
+.card{background:#0d2b1d;border:1px solid #1c4734;border-radius:14px;padding:18px;width:100%;max-width:460px;margin-bottom:14px}
+input,select{width:100%;padding:10px 12px;border-radius:9px;border:1px solid #1c4734;background:#071d13;color:#d9f2e4;font-size:15px;margin-bottom:8px}
+button{padding:10px 18px;border:none;border-radius:9px;background:#34d399;color:#052e1c;font-size:15px;font-weight:700;cursor:pointer}
+button:hover{background:#5eead4}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 4px;border-bottom:1px solid #134129;font-size:14px}
+.row span.cat{color:#8fd7b8}
+.del{background:none;border:none;color:#f87171;cursor:pointer;font-size:16px;padding:2px 6px}
+.totals{display:flex;justify-content:space-between;margin-top:8px;font-size:14px}
+.totals b{color:#a7f3d0}
+.bar{height:10px;background:#134129;border-radius:99px;overflow:hidden;margin-top:10px}
+.bar>div{height:100%;background:#34d399;transition:width .3s}
+.warn{color:#fbbf24;font-size:13px;margin-top:6px;min-height:18px}
+</style>
+</head>
+<body>
+<h1>ميزانية الشهر</h1>
+<p class="sub">حدد مرتبك ومصاريفك، والباقي بيتاخد منك عينك.</p>
+<div class="card">
+<label>الدخل الشهري (جنيه)</label>
+<input id="income" type="number" min="0" placeholder="15000">
+<label>مصروف جديد</label>
+<input id="desc" type="text" placeholder="مثال: فطار، مواصلات...">
+<div style="display:flex;gap:8px">
+<input id="amount" type="number" min="0" placeholder="المبلغ" style="flex:1">
+<select id="cat" style="flex:1"><option>أكل</option><option>مواصلات</option><option>فواتير</option><option>ترفيه</option><option>تعليم</option><option>أخرى</option></select>
+</div>
+<button id="add">أضف المصروف</button>
+</div>
+<div class="card">
+<div id="list"></div>
+<div class="totals"><span>إجمالي المصاريف: <b id="spent">0</b> ج</span><span>المتبقي: <b id="left">0</b> ج</span></div>
+<div class="bar"><div id="fill" style="width:0%"></div></div>
+<div class="warn" id="warn"></div>
+</div>
+<script>
+let income=+localStorage.getItem('budgetIncome')||0;
+let items=JSON.parse(localStorage.getItem('budgetItems')||'[]');
+const incomeEl=document.getElementById('income');
+incomeEl.value=income||'';
+incomeEl.addEventListener('input',()=>{income=+incomeEl.value||0;localStorage.setItem('budgetIncome',income);render();});
+document.getElementById('add').addEventListener('click',()=>{
+ const d=document.getElementById('desc').value.trim();
+ const a=+document.getElementById('amount').value;
+ if(!d||!a||a<=0)return;
+ items.push({d,a,c:document.getElementById('cat').value});
+ document.getElementById('desc').value='';document.getElementById('amount').value='';
+ save();render();
+});
+function del(i){items.splice(i,1);save();render();}
+function save(){localStorage.setItem('budgetItems',JSON.stringify(items));}
+function fmt(n){return n.toLocaleString('ar-EG');}
+function render(){
+ const list=document.getElementById('list');
+ list.innerHTML=items.length?'':'<div style="color:#6fae92;font-size:14px;padding:6px">لسه مفيش مصاريف متسجلة.</div>';
+ items.forEach((it,i)=>{
+  const row=document.createElement('div');row.className='row';
+  row.innerHTML=`<span>${it.d} <span class="cat">(${it.c})</span></span><span>${fmt(it.a)} ج <button class="del" onclick="del(${i})">✕</button></span>`;
+  list.appendChild(row);
+ });
+ const spent=items.reduce((s,i)=>s+i.a,0),left=income-spent;
+ document.getElementById('spent').textContent=fmt(spent);
+ document.getElementById('left').textContent=fmt(left);
+ document.getElementById('fill').style.width=income?Math.min(100,spent/income*100)+'%':'0%';
+ document.getElementById('fill').style.background=left<0?'#f87171':(spent/income>0.8?'#fbbf24':'#34d399');
+ document.getElementById('warn').textContent=left<0?'خسارة! صرفت أكتر من دخلك.':(income&&spent/income>0.8?'انتبه، فاضل أقل من 20% من مرتبك.':'');
+}
+render();
+</script>
+</body>
+</html>

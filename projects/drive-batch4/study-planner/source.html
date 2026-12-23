@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>خطة المذاكرة</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{min-height:100vh;background:#131022;color:#e7e3ff;padding:28px 16px;display:flex;flex-direction:column;align-items:center}
+h1{font-size:26px;color:#a78bfa;margin-bottom:4px}
+p.sub{color:#8f87b8;margin-bottom:18px}
+.card{background:#1d1937;border:1px solid #322a58;border-radius:14px;padding:18px;width:100%;max-width:520px;margin-bottom:14px}
+input{width:100%;padding:10px 12px;border-radius:9px;border:1px solid #322a58;background:#131022;color:#e7e3ff;font-size:15px;margin-bottom:8px}
+button{padding:10px 18px;border:none;border-radius:9px;background:#a78bfa;color:#1c1240;font-size:15px;font-weight:700;cursor:pointer}
+button:hover{background:#c4b5fd}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;text-align:right;border-bottom:1px solid #2a2450}
+th{color:#a78bfa}
+.subj{font-weight:700}
+.small{color:#8f87b8;font-size:12px}
+</style>
+</head>
+<body>
+<h1>خطة المذاكرة</h1>
+<p class="sub">اكتب موادك وتاريخ الامتحان، وهنقسملك الدروس على الأيام الباقية.</p>
+<div class="card">
+<input id="name" type="text" placeholder="اسم المادة (مثال: فيزياء)">
+<input id="chapters" type="number" min="1" placeholder="عدد الشابترات / الدروس">
+<input id="exam" type="date">
+<button id="add">أضف المادة</button>
+</div>
+<div class="card" id="out" style="display:none">
+<table><thead><tr><th>المادة</th><th>الأيام الباقية</th><th>الخطة اليومية</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="small" style="margin-top:10px">الخطة بتتوزع بالتساوي على الأيام الباقية قبل الامتحان (باستثناء يوم الامتحان نفسه).</div>
+</div>
+<script>
+let subs=JSON.parse(localStorage.getItem('studyPlan')||'[]');
+document.getElementById('add').addEventListener('click',()=>{
+ const name=document.getElementById('name').value.trim();
+ const ch=+document.getElementById('chapters').value;
+ const exam=document.getElementById('exam').value;
+ if(!name||!ch||!exam)return;
+ subs.push({name,ch,exam});
+ localStorage.setItem('studyPlan',JSON.stringify(subs));
+ document.getElementById('name').value='';document.getElementById('chapters').value='';document.getElementById('exam').value='';
+ render();
+});
+function render(){
+ const out=document.getElementById('out');
+ const rows=document.getElementById('rows');
+ if(!subs.length){out.style.display='none';return;}
+ out.style.display='block';
+ rows.innerHTML='';
+ const today=new Date();today.setHours(0,0,0,0);
+ subs.forEach((s,i)=>{
+  const ex=new Date(s.exam+'T00:00:00');
+  const days=Math.round((ex-today)/86400000);
+  let plan;
+  if(days<=0)plan='الامتحان النهارده أو فات!';
+  else{const per=Math.ceil(s.ch/days);plan=`ذاكر ${per} ${per===1?'درس':'دروس'} كل يوم لمدة ${Math.ceil(s.ch/per)} يوم`;}
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td class="subj">${s.name} <span class="small">(${s.ch} دروس)</span><br><button onclick="subs.splice(${i},1);localStorage.setItem('studyPlan',JSON.stringify(subs));render();" style="padding:3px 8px;font-size:12px;margin-top:4px">حذف</button></td><td>${days>0?days+' يوم':'-'}</td><td>${plan}</td>`;
+  rows.appendChild(tr);
+ });
+}
+render();
+</script>
+</body>
+</html>

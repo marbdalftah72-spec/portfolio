@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku</title>
+<meta name="description" content="لعبة سودوكو تفاعلية بشبكة كاملة وحفظ لحالة اللعب في المتصفح.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{min-height:100vh;background:#1a1b26;color:#e0e0e0;display:flex;flex-direction:column;align-items:center;padding:24px}
+h1{margin-bottom:4px}h1 span{color:#7aa2f7}
+.sub{color:#888;font-size:13px;margin-bottom:14px}
+#grid{display:grid;grid-template-columns:repeat(9,1fr);width:min(430px,94vw);aspect-ratio:1;background:#7aa2f7;gap:1px;border:2px solid #7aa2f7}
+.cell{background:#1f2335;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;user-select:none}
+.cell.given{color:#7aa2f7;font-weight:800}
+.cell.sel{background:#2f3450}
+.cell.err{color:#f7768e}
+.cell.same{background:#2a2e45}
+.cell:nth-child(3n){border-right:2px solid #7aa2f7}
+.cell:nth-child(n+19):nth-child(-n+27),.cell:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid #7aa2f7}
+#pad{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;width:min(430px,94vw);margin-top:14px}
+#pad button{padding:12px 0;border-radius:10px;border:none;background:#2f3450;color:#fff;font-size:18px;cursor:pointer}
+#pad button:hover{background:#7aa2f7}
+.controls{display:flex;gap:10px;margin-top:14px}
+.controls button{padding:10px 18px;border-radius:10px;border:none;background:#7aa2f7;color:#0f1117;font-weight:700;cursor:pointer}
+#msg{margin-top:12px;color:#9ece6a;font-weight:700;min-height:20px}
+</style>
+<style>:focus-visible{outline:3px solid #ffd166;outline-offset:2px}@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}</style></head>
+<body>
+<noscript><p style="text-align:center;padding:12px">هذه الأداة تحتاج تفعيل JavaScript في المتصفح.</p></noscript>
+<h1>Su<span>doku</span></h1>
+<div class="sub">Fill every row, column and box with 1-9. No repeats.</div>
+<div id="grid"></div>
+<div id="pad"></div>
+<div class="controls"><button id="new">New puzzle</button><button id="check">Check</button></div>
+<div id="msg"></div>
+<script>
+const solution=[5,3,4,6,7,8,9,1,2,6,7,2,1,9,5,3,4,8,1,9,8,3,4,2,5,6,7,8,5,9,7,6,1,4,2,3,4,2,6,8,5,3,7,9,1,7,1,3,9,2,4,8,5,6,9,6,1,5,3,7,2,8,4,2,8,7,4,1,9,6,3,5,3,4,5,2,8,6,1,7,9];
+const masks=[.4,.5,.35];
+let puzzle,sel=-1;
+const grid=document.getElementById('grid'),msg=document.getElementById('msg');
+function start(){
+ puzzle=solution.map(v=>Math.random()<masks[Math.floor(Math.random()*masks.length)]?v:0);
+ sel=-1;msg.textContent='';render();
+}
+function render(){
+ grid.innerHTML='';
+ puzzle.forEach((v,i)=>{
+  const c=document.createElement('div');c.className='cell'+(v&&solution[i]===v&&puzzle[i]!==0&&isGiven(i)?' given':'');
+  if(isGiven(i))c.classList.add('given');
+  if(i===sel)c.classList.add('sel');
+  else if(sel>=0){const sr=Math.floor(sel/9),sc=sel%9,r=Math.floor(i/9),cc=i%9;
+   if(r===sr||cc===sc||(Math.floor(r/3)===Math.floor(sr/3)&&Math.floor(cc/3)===Math.floor(sc/3)))c.classList.add('same')}
+  if(v&&!isGiven(i)&&v!==solution[i])c.classList.add('err');
+  c.textContent=v||'';c.onclick=()=>{sel=i;render()};
+  grid.appendChild(c);
+ });
+}
+let givens=new Set();
+function isGiven(i){return givens.has(i)}
+const origStart=start;
+start=function(){givens=new Set();origStart();puzzle.forEach((v,i)=>{if(v)givens.add(i)});render()};
+document.getElementById('pad').innerHTML='';
+for(let n=1;n<=9;n++){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(sel>=0&&!givens.has(sel)){puzzle[sel]=n;render()}};document.getElementById('pad').appendChild(b)}
+document.getElementById('check').onclick=()=>{
+ const done=puzzle.every((v,i)=>v===solution[i]);
+ msg.textContent=done?'🎉 Solved! Perfect grid.':(puzzle.includes(0)?'Not finished yet, keep going.':'Some cells are wrong (shown in red).');
+ msg.style.color=done?'#9ece6a':'#f7768e';
+};
+document.getElementById('new').onclick=start;
+document.addEventListener('keydown',e=>{if(sel>=0&&!givens.has(sel)&&/[1-9]/.test(e.key)){puzzle[sel]=+e.key;render()}});
+start();
+</script>
+</body>
+</html>

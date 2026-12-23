@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محوّل العملات</title>
+<meta name="description" content="محوّل عملات بواجهة عربية بسيطة للتحويل اليومي بين العملات مع أسعار قابلة للتعديل.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{min-height:100vh;background:linear-gradient(135deg,#141e30,#243b55);color:#eef;display:flex;flex-direction:column;align-items:center;padding:24px}
+h1{margin-bottom:4px}
+.sub{opacity:.7;font-size:13px;margin-bottom:18px}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:20px;width:min(460px,94vw);margin-bottom:14px}
+.row{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+select,input{padding:12px 14px;border-radius:10px;border:none;font-size:15px;font-family:inherit;background:#fff;color:#333;flex:1;min-width:100px}
+.swap{align-self:center;background:#ffd166;border:none;border-radius:10px;padding:12px 16px;cursor:pointer;font-size:16px}
+.result{text-align:center}
+.result .v{font-size:34px;font-weight:800;color:#ffd166}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:8px;border-bottom:1px solid rgba(255,255,255,.12);text-align:center}
+td input{width:90px;padding:6px;border-radius:8px;text-align:center}
+.note{font-size:12px;opacity:.6;margin-top:10px;text:center}
+</style>
+<style>:focus-visible{outline:3px solid #ffd166;outline-offset:2px}@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}</style></head>
+<body>
+<noscript><p style="text-align:center;padding:12px">هذه الأداة تحتاج تفعيل JavaScript في المتصفح.</p></noscript>
+<h1>💱 محوّل العملات</h1>
+<p class="sub">أسعار تقديرية تقدر تعدّلها بنفسك من الجدول تحت.</p>
+<div class="card">
+  <div class="row">
+    <input id="amount" type="number" value="100" min="0" step="any">
+  </div>
+  <div class="row">
+    <select id="from"></select>
+    <button class="swap" id="swap">⇄</button>
+    <select id="to"></select>
+  </div>
+  <div class="result"><div class="v" id="out">—</div></div>
+</div>
+<div class="card">
+  <b>سعر الوحدة بالجنيه المصري (عدّل زي ما تحب):</b>
+  <table id="rates"></table>
+  <div class="note">الأسعار بتتخزن عندك في المتصفح.</div>
+</div>
+<script>
+const defaults={EGP:1,USD:50.5,EUR:54.2,SAR:13.45,AED:13.75,KWD:163,GBP:64,QAR:13.85,TRY:1.46,JPY:0.33};
+const names={EGP:'جنيه مصري',USD:'دولار أمريكي',EUR:'يورو',SAR:'ريال سعودي',AED:'درهم إماراتي',KWD:'دينار كويتي',GBP:'جنيه إسترليني',QAR:'ريال قطري',TRY:'ليرة تركية',JPY:'ين ياباني'};
+let rates=JSON.parse(localStorage.getItem('fx-rates')||'null')||defaults;
+const from=document.getElementById('from'),to=document.getElementById('to');
+Object.keys(rates).forEach(c=>{
+ from.add(new Option(`${names[c]} (${c})`,c));
+ to.add(new Option(`${names[c]} (${c})`,c));
+});
+from.value='USD';to.value='EGP';
+function convert(){
+ const a=+document.getElementById('amount').value||0;
+ const egp=a*rates[from.value];
+ const out=egp/rates[to.value];
+ document.getElementById('out').textContent=`${out.toLocaleString('en-US',{maximumFractionDigits:2})} ${names[to.value]}`;
+}
+function renderTable(){
+ const t=document.getElementById('rates');
+ t.innerHTML='<tr><td>العملة</td><td>السعر بالجنيه</td><td>100 جنيه تسوى</td></tr>'+Object.keys(rates).map(c=>
+  `<tr><td>${names[c]}</td><td><input data-c="${c}" type="number" step="any" value="${rates[c]}"${c==='EGP'?' disabled':''}></td><td>${c==='EGP'?'—':(100/rates[c]).toLocaleString('en-US',{maximumFractionDigits:2})}</td></tr>`).join('');
+ t.querySelectorAll('input[data-c]').forEach(inp=>inp.oninput=()=>{
+  rates[inp.dataset.c]=+inp.value||1;localStorage.setItem('fx-rates',JSON.stringify(rates));convert();
+ });
+}
+from.onchange=convert;to.onchange=convert;
+document.getElementById('amount').oninput=convert;
+document.getElementById('swap').onclick=()=>{const f=from.value;from.value=to.value;to.value=f;convert()};
+renderTable();convert();
+</script>
+</body>
+</html>

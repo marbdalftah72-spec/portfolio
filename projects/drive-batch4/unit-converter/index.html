@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حوّلها — محول الوحدات</title>
+<meta name="description" content="محوّل وحدات للطول والوزن والحرارة بواجهة عربية سريعة.">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
+  body { background:#101820; color:#e8eef2; min-height:100vh; display:flex; justify-content:center; }
+  .wrap { max-width:520px; width:100%; padding:48px 22px; }
+  h1 { text-align:center; font-size:1.9rem; } h1 span { color:#f2a900; }
+  .sub { text-align:center; color:#7d8f9e; margin:8px 0 30px; }
+  .tabs { display:flex; gap:8px; margin-bottom:26px; }
+  .tabs button { flex:1; background:#1b2836; color:#7d8f9e; border:1px solid #2a3a4a; padding:12px; border-radius:14px; cursor:pointer; font-size:.9rem; }
+  .tabs button.active { background:#f2a900; color:#101820; border-color:#f2a900; font-weight:800; }
+  .card { background:#1b2836; border-radius:22px; padding:26px; }
+  label { font-size:.82rem; color:#7d8f9e; display:block; margin:14px 0 6px; }
+  input, select { width:100%; background:#101820; border:1px solid #2a3a4a; color:#fff; padding:14px 16px; border-radius:14px; font-size:1.05rem; outline:none; }
+  input:focus { border-color:#f2a900; }
+  .swap { width:100%; margin:14px 0 4px; background:transparent; border:1px dashed #2a3a4a; color:#f2a900; padding:10px; border-radius:12px; cursor:pointer; }
+  .result { margin-top:22px; text-align:center; background:#101820; border-radius:16px; padding:20px; }
+  .result .val { font-size:2rem; font-weight:800; color:#f2a900; font-variant-numeric:tabular-nums; }
+  .result .unit { color:#7d8f9e; font-size:.9rem; margin-top:4px; }
+</style>
+<style>:focus-visible{outline:3px solid #ffd166;outline-offset:2px}@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}</style></head>
+<body>
+<noscript><p style="text-align:center;padding:12px">هذه الأداة تحتاج تفعيل JavaScript في المتصفح.</p></noscript>
+<div class="wrap">
+  <h1>حوّل<span>ها</span> ⚖️</h1>
+  <p class="sub">محول وحدات سريع: طول، وزن، حرارة، ومساحة.</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="card">
+    <label>القيمة</label>
+    <input id="val" type="number" value="1">
+    <label>من</label><select id="from"></select>
+    <label>إلى</label><select id="to"></select>
+    <button class="swap" id="swap">⇅ بدّل الاتجاه</button>
+    <div class="result"><div class="val" id="out">—</div><div class="unit" id="outUnit"></div></div>
+  </div>
+</div>
+<script>
+const CATS = {
+ 'طول': {units:{'متر':1,'كيلومتر':1000,'سنتيمتر':0.01,'ميل':1609.34,'قدم':0.3048,'بوصة':0.0254,'ياردة':0.9144}},
+ 'وزن': {units:{'كيلوجرام':1,'جرام':0.001,'طن':1000,'رطل (باوند)':0.453592,'أونصة':0.0283495}},
+ 'مساحة': {units:{'متر مربع':1,'كيلومتر مربع':1e6,'فدان':4200.83,'قيراط':175.035,'هكتار':10000}},
+};
+let cat = 'طول';
+const tabs = document.getElementById('tabs');
+Object.keys(CATS).concat('حرارة').forEach(c => {
+  const b = document.createElement('button');
+  b.textContent = c; b.className = c===cat ? 'active' : '';
+  b.onclick = () => { cat = c; document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active', x.textContent===c)); fill(); calc(); };
+  tabs.appendChild(b);
+});
+function units(){ return cat==='حرارة' ? ['سيليزيوس','فهرنهايت','كلفن'] : Object.keys(CATS[cat].units); }
+function fill(){
+  const u = units();
+  document.getElementById('from').innerHTML = u.map(x=>`<option>${x}</option>`).join('');
+  document.getElementById('to').innerHTML = u.map((x,i)=>`<option ${i===1?'selected':''}>${x}</option>`).join('');
+}
+function calc(){
+  const v = parseFloat(document.getElementById('val').value);
+  const f = document.getElementById('from').value, t = document.getElementById('to').value;
+  if(isNaN(v)){ document.getElementById('out').textContent = '—'; return; }
+  let r;
+  if(cat === 'حرارة'){
+    let c = f==='سيليزيوس' ? v : f==='فهرنهايت' ? (v-32)*5/9 : v-273.15;
+    r = t==='سيليزيوس' ? c : t==='فهرنهايت' ? c*9/5+32 : c+273.15;
+  } else {
+    r = v * CATS[cat].units[f] / CATS[cat].units[t];
+  }
+  document.getElementById('out').textContent = Math.round(r*10000)/10000;
+  document.getElementById('outUnit').textContent = t;
+}
+document.getElementById('val').oninput = calc;
+document.getElementById('from').onchange = calc;
+document.getElementById('to').onchange = calc;
+document.getElementById('swap').onclick = () => {
+  const f = document.getElementById('from'), t = document.getElementById('to');
+  [f.value, t.value] = [t.value, f.value]; calc();
+};
+fill(); calc();
+</script>
+</body>
+</html>

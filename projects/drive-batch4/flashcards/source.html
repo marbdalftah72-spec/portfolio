@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كروت المذاكرة — فلاش كاردز</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
+  body { background:#2d3142; color:#f4f4f8; min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:36px 20px; }
+  h1 { font-size:1.8rem; } h1 span { color:#ffd166; }
+  .sub { color:#9aa0b5; margin:8px 0 26px; }
+  .scene { width:min(560px,92vw); height:300px; perspective:1200px; cursor:pointer; margin-bottom:20px; }
+  .card3d { width:100%; height:100%; position:relative; transform-style:preserve-3d; transition:transform .6s; }
+  .scene.flipped .card3d { transform:rotateY(180deg); }
+  .face { position:absolute; inset:0; border-radius:24px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:30px; backface-visibility:hidden; text-align:center; }
+  .front { background:linear-gradient(135deg,#4f5d75,#3d4759); }
+  .back { background:linear-gradient(135deg,#ffd166,#f4a261); color:#2d3142; transform:rotateY(180deg); }
+  .face .lbl { font-size:.75rem; letter-spacing:2px; opacity:.6; margin-bottom:14px; }
+  .face .txt { font-size:1.5rem; font-weight:700; line-height:1.7; }
+  .nav { display:flex; gap:12px; align-items:center; margin-bottom:22px; }
+  .nav button { background:#4f5d75; color:#fff; border:none; width:48px; height:48px; border-radius:50%; font-size:1.2rem; cursor:pointer; }
+  .nav .count { color:#9aa0b5; min-width:70px; text-align:center; }
+  .panel { width:min(560px,92vw); background:#383d52; border-radius:20px; padding:22px; }
+  .panel h2 { font-size:.95rem; color:#ffd166; margin-bottom:14px; }
+  .panel input { width:100%; background:#2d3142; border:1px solid #4f5d75; color:#fff; padding:12px 16px; border-radius:12px; margin-bottom:10px; outline:none; font-size:.95rem; }
+  .panel button.add { width:100%; background:#ffd166; color:#2d3142; border:none; padding:12px; border-radius:12px; font-weight:800; cursor:pointer; }
+  .know-row { display:flex; gap:10px; margin-bottom:22px; width:min(560px,92vw); }
+  .know-row button { flex:1; border:none; padding:13px; border-radius:14px; font-weight:800; cursor:pointer; font-size:.95rem; }
+  .yes { background:#57cc99; color:#1d3a2d; } .no { background:#ef476f; color:#fff; }
+  .stats { color:#9aa0b5; font-size:.85rem; margin-bottom:14px; }
+</style>
+</head>
+<body>
+<h1>كروت <span>المذاكرة</span> 🎓</h1>
+<p class="sub">سؤال واجابة على كارت — اقلبه وراجع نفسك. بيتحفظوا على جهازك.</p>
+<div class="stats" id="stats"></div>
+<div class="scene" id="scene"><div class="card3d">
+  <div class="face front"><div class="lbl">السؤال</div><div class="txt" id="qTxt"></div></div>
+  <div class="face back"><div class="lbl">الإجابة</div><div class="txt" id="aTxt"></div></div>
+</div></div>
+<div class="know-row">
+  <button class="no" onclick="mark(false)">لسه بحفظه ✗</button>
+  <button class="yes" onclick="mark(true)">عارفه ✓</button>
+</div>
+<div class="nav">
+  <button onclick="move(-1)">→</button>
+  <div class="count" id="count"></div>
+  <button onclick="move(1)">←</button>
+</div>
+<div class="panel">
+  <h2>ضيف كارت جديد</h2>
+  <input id="newQ" placeholder="السؤال — مثلا: عاصمة فرنسا؟">
+  <input id="newA" placeholder="الإجابة — باريس">
+  <button class="add" id="add">ضيف الكارت</button>
+</div>
+<script>
+let cards = JSON.parse(localStorage.getItem('flashcards') || 'null') || [
+  {q:'عاصمة فرنسا؟', a:'باريس', ok:null},
+  {q:'أكبر كوكب في المجموعة الشمسية؟', a:'المشتري', ok:null},
+  {q:'سنة إنشاء أول جامعة في العالم (الأزهر تقريباً)؟', a:'٩٧٠ ميلادية', ok:null},
+];
+let idx = 0;
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function save(){ localStorage.setItem('flashcards', JSON.stringify(cards)); }
+function draw(){
+  const scene = document.getElementById('scene');
+  scene.classList.remove('flipped');
+  if(!cards.length){
+    document.getElementById('qTxt').textContent = 'مفيش كروت — ضيف واحد تحت';
+    document.getElementById('aTxt').textContent = '';
+    document.getElementById('count').textContent = '0/0';
+    document.getElementById('stats').textContent = '';
+    return;
+  }
+  idx = ((idx % cards.length) + cards.length) % cards.length;
+  document.getElementById('qTxt').innerHTML = esc(cards[idx].q);
+  document.getElementById('aTxt').innerHTML = esc(cards[idx].a);
+  document.getElementById('count').textContent = `${idx+1}/${cards.length}`;
+  const known = cards.filter(c=>c.ok===true).length;
+  document.getElementById('stats').textContent = `عارف ${known} من ${cards.length} كارت${known===cards.length && cards.length ? ' — خلصتهم كلهم! 🎉' : ''}`;
+}
+document.getElementById('scene').onclick = () => document.getElementById('scene').classList.toggle('flipped');
+function move(d){ idx += d; draw(); }
+function mark(ok){ if(!cards.length) return; cards[idx].ok = ok; save(); idx++; draw(); }
+document.getElementById('add').onclick = () => {
+  const q = document.getElementById('newQ').value.trim(), a = document.getElementById('newA').value.trim();
+  if(!q || !a) return;
+  cards.push({q, a, ok:null});
+  document.getElementById('newQ').value=''; document.getElementById('newA').value='';
+  idx = cards.length-1; save(); draw();
+};
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة الزكاة</title>
+<meta name="description" content="حاسبة زكاة تجمع الأصول النقدية والذهب وعروض التجارة وتعرض المقدار المستحق.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{min-height:100vh;background:linear-gradient(135deg,#134e4a,#0f766e);color:#fff;display:flex;flex-direction:column;align-items:center;padding:24px}
+h1{margin-bottom:4px}
+.sub{opacity:.8;font-size:13px;margin-bottom:18px;text-align:center;max-width:460px}
+.card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:20px;width:min(480px,94vw);margin-bottom:14px}
+.field{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.field label{flex:1;min-width:140px;font-size:14px}
+.field input{width:150px;padding:10px 12px;border-radius:10px;border:none;font-size:15px;font-family:inherit;text-align:left;direction:ltr}
+.result{text-align:center;padding:8px 0}
+.result .v{font-size:36px;font-weight:800;color:#ffd166}
+.result .l{opacity:.8;font-size:14px;margin-top:4px}
+.badge{display:inline-block;padding:6px 16px;border-radius:99px;font-weight:800;margin-bottom:8px}
+.badge.yes{background:#ffd166;color:#134e4a}
+.badge.no{background:rgba(255,255,255,.2)}
+.note{font-size:12px;opacity:.65;line-height:1.8;margin-top:8px;text-align:center}
+</style>
+<style>:focus-visible{outline:3px solid #ffd166;outline-offset:2px}@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}</style></head>
+<body>
+<noscript><p style="text-align:center;padding:12px">هذه الأداة تحتاج تفعيل JavaScript في المتصفح.</p></noscript>
+<h1>🕌 حاسبة الزكاة</h1>
+<p class="sub">احسب زكاة مالك: ٢.٥٪ لو فلوسك عدّت النصاب وحال عليها الحول.</p>
+<div class="card">
+  <div class="field"><label>كاش وحسابات بنكية (ج.م)</label><input id="cash" type="number" value="100000" min="0"></div>
+  <div class="field"><label>ذهب للادخار/التجارة — بالجرام عيار ٢٤</label><input id="gold" type="number" value="0" min="0" step="0.1"></div>
+  <div class="field"><label>فضة — بالجرام</label><input id="silver" type="number" value="0" min="0" step="0.1"></div>
+  <div class="field"><label>استثمارات وتجارة (ج.م)</label><input id="inv" type="number" value="0" min="0"></div>
+  <div class="field"><label>ديون عليك تخصمها (ج.م)</label><input id="debt" type="number" value="0" min="0"></div>
+  <div class="field"><label>سعر جرام الذهب عيار ٢٤ (ج.م)</label><input id="goldPrice" type="number" value="3600" min="0"></div>
+  <div class="field"><label>سعر جرام الفضة (ج.م)</label><input id="silverPrice" type="number" value="45" min="0"></div>
+</div>
+<div class="card result">
+  <div class="badge yes" id="badge">—</div>
+  <div class="v" id="zakat">—</div>
+  <div class="l" id="detail"></div>
+  <div class="note">النصاب = قيمة ٨٥ جرام ذهب عيار ٢٤. الحسبة تقريبية للمساعدة، واستشير أهل العلم في التفاصيل.</div>
+</div>
+<script>
+function money(n){return n.toLocaleString('en-US',{maximumFractionDigits:2})}
+function calc(){
+ const v=id=>+document.getElementById(id).value||0;
+ const gp=v('goldPrice'),sp=v('silverPrice');
+ const total=v('cash')+v('gold')*gp+v('silver')*sp+v('inv')-v('debt');
+ const nisab=85*gp;
+ const due=Math.max(0,total)*0.025;
+ const badge=document.getElementById('badge');
+ if(total>=nisab){
+  badge.textContent='بلغت النصاب — الزكاة مستحقة';badge.className='badge yes';
+  document.getElementById('zakat').textContent=money(due)+' ج.م';
+  document.getElementById('detail').textContent=`صافي المال: ${money(total)} ج · النصاب: ${money(nisab)} ج · الزكاة ٢.٥٪`;
+ }else{
+  badge.textContent='لم يبلغ النصاب';badge.className='badge no';
+  document.getElementById('zakat').textContent='0 ج.م';
+  document.getElementById('detail').textContent=`صافي المال: ${money(total)} ج · النصاب: ${money(nisab)} ج`;
+ }
+}
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));
+calc();
+</script>
+</body>
+</html>

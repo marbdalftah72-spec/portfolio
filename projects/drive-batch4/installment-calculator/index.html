@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>القسط — حاسبة الأقساط والقروض</title>
+<meta name="description" content="حاسبة أقساط تعرض القسط الشهري وإجمالي الفوائد حسب المبلغ والمدة والنسبة.">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
+  body { background:#f2f6fb; color:#1c2b3a; min-height:100vh; display:flex; justify-content:center; }
+  .wrap { max-width:640px; width:100%; padding:46px 22px; }
+  h1 { text-align:center; font-size:1.9rem; } h1 span { color:#1565c0; }
+  .sub { text-align:center; color:#64798f; margin:8px 0 30px; }
+  .card { background:#fff; border-radius:22px; padding:28px; box-shadow:0 10px 30px rgba(28,43,58,.08); }
+  label { display:block; font-size:.88rem; color:#4a5f75; margin:16px 0 6px; }
+  .inp { position:relative; }
+  .inp input { width:100%; padding:14px 16px; border:2px solid #d9e4ef; border-radius:14px; font-size:1.05rem; outline:none; }
+  .inp input:focus { border-color:#1565c0; }
+  .inp span { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:#8aa0b5; font-size:.85rem; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  button.go { width:100%; margin-top:24px; background:#1565c0; color:#fff; border:none; padding:15px; border-radius:14px; font-size:1.05rem; font-weight:800; cursor:pointer; }
+  .result { margin-top:26px; display:none; }
+  .monthly { text-align:center; background:linear-gradient(135deg,#1565c0,#1e88e5); color:#fff; border-radius:18px; padding:24px; }
+  .monthly .v { font-size:2.6rem; font-weight:800; font-variant-numeric:tabular-nums; }
+  .monthly .l { opacity:.85; font-size:.9rem; }
+  .mini { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+  .mini div { background:#f2f6fb; border-radius:14px; padding:16px; text-align:center; }
+  .mini b { display:block; font-size:1.25rem; color:#1565c0; font-variant-numeric:tabular-nums; }
+  .mini span { font-size:.78rem; color:#64798f; }
+  .note { margin-top:18px; font-size:.75rem; color:#8aa0b5; text-align:center; }
+</style>
+<style>:focus-visible{outline:3px solid #ffd166;outline-offset:2px}@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}</style></head>
+<body>
+<noscript><p style="text-align:center;padding:12px">هذه الأداة تحتاج تفعيل JavaScript في المتصفح.</p></noscript>
+<div class="wrap">
+  <h1>القسط 💳 <span>بسهولة</span></h1>
+  <p class="sub">احسب قسطك الشهري قبل ما تشتري أي حاجة بالتقسيط.</p>
+  <div class="card">
+    <label>سعر الحاجة</label>
+    <div class="inp"><input id="price" type="number" value="30000"><span>جنيه</span></div>
+    <div class="row2">
+      <div><label>المقدم</label><div class="inp"><input id="down" type="number" value="0"><span>جنيه</span></div></div>
+      <div><label>الفايدة السنوية</label><div class="inp"><input id="rate" type="number" value="18"><span>%</span></div></div>
+    </div>
+    <label>عدد الشهور</label>
+    <div class="inp"><input id="months" type="number" value="12"><span>شهر</span></div>
+    <button class="go" id="calc">احسب القسط</button>
+    <div class="result" id="result">
+      <div class="monthly"><div class="v" id="pay">0</div><div class="l">جنيه في الشهر</div></div>
+      <div class="mini">
+        <div><b id="total">0</b><span>إجمالي اللي هتدفعه</span></div>
+        <div><b id="interest">0</b><span>إجمالي الفايدة</span></div>
+      </div>
+      <p class="note">الحسبة تقريبية بنظام القسط الثابت — البنك أو المحل ممكن يحسبوا بطريقة مختلفة شوية.</p>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('calc').onclick = () => {
+  const price = +document.getElementById('price').value || 0,
+        down = +document.getElementById('down').value || 0,
+        rate = (+document.getElementById('rate').value || 0)/100/12,
+        n = +document.getElementById('months').value || 1;
+  const P = Math.max(price - down, 0);
+  let pay;
+  if(rate === 0) pay = P/n;
+  else pay = P * rate * Math.pow(1+rate,n) / (Math.pow(1+rate,n)-1);
+  const fmt = x => Math.round(x).toLocaleString('ar-EG');
+  document.getElementById('pay').textContent = fmt(pay);
+  document.getElementById('total').textContent = fmt(pay*n + down);
+  document.getElementById('interest').textContent = fmt(pay*n - P);
+  document.getElementById('result').style.display = 'block';
+};
+</script>
+</body>
+</html>
