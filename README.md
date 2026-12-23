@@ -180,3 +180,33 @@ in this repository can be opened and inspected exactly as published.
 ![Bash](https://img.shields.io/badge/Bash-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white)
 
 </div>
+
+---
+
+## 🗄️ Database systems labs
+
+Two from-scratch, pure-Python (standard library only, zero dependencies)
+laboratories for how relational databases work internally. Both are
+educational/research labs for understanding internals — not production
+replacements for PostgreSQL, MySQL, or SQLite.
+
+| Repository | What it shows |
+|---|---|
+| [database-systems-engineering-lab](https://github.com/marbdalftah72-spec/database-systems-engineering-lab) | Database engine built from scratch: B+tree storage with buffer pool and write-ahead log (WAL), SQL tokenizer/parser/planner/executor, transactions with locking and MVCC, cost-based query optimizer, replication simulator with chaos testing, Arabic RTL / English admin dashboard, CLI REPL and benchmark harness (460 tests) |
+| [database-query-optimizer-lab](https://github.com/marbdalftah72-spec/database-query-optimizer-lab) | How SQL text becomes an execution plan: parser, schema catalog and statistics, logical rewrite rules, cost-based physical planner, index advisor for single queries and whole workloads, in-memory executor, plan caching, and text/Markdown/JSON plan reports |
+
+<div align="center">
+<a href="https://github.com/marbdalftah72-spec/database-systems-engineering-lab"><img src="https://github-readme-stats.vercel.app/api/pin/?username=marbdalftah72-spec&amp;repo=database-systems-engineering-lab&amp;theme=tokyonight&amp;hide_border=true" alt="Database Systems Engineering Lab card" /></a>
+<a href="https://github.com/marbdalftah72-spec/database-query-optimizer-lab"><img src="https://github-readme-stats.vercel.app/api/pin/?username=marbdalftah72-spec&amp;repo=database-query-optimizer-lab&amp;theme=tokyonight&amp;hide_border=true" alt="Database Query Optimizer Lab card" /></a>
+</div>
+
+### How to read them
+
+1. Start with **database-query-optimizer-lab** for the query path alone:
+   run its `demo`, then `analyze` / `explain` on a `SELECT` with a `JOIN`
+   and `GROUP BY` to see the chosen plan and its estimated cost.
+2. Then open **database-systems-engineering-lab** for the storage and
+   transaction layers underneath that plan: B+tree pages, the WAL,
+   locking/MVCC, and the replication simulator.
+3. Treat every benchmark number as a comparison of algorithms inside the
+   lab, not as production performance.
