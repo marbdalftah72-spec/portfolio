@@ -131,3 +131,39 @@ Or open `index.html` / `presentation.html` directly in any modern browser.
 
 - [arabic-ai-support-platform](https://github.com/marbdalftah72-spec/arabic-ai-support-platform) — Arabic customer-support platform in Python: TF-IDF retrieval, cited answers and human escalation.
 - [ele261-workbench](https://github.com/marbdalftah72-spec/ele261-workbench) — industrial defect-detection workbench: image processing, dataset protocol, preprocessing and unified evaluation ([live site](https://marbdalftah72-spec.github.io/ele261-workbench/)).
+
+---
+
+## 🧰 Tech stack
+
+This site is a static build with no bundler and no framework runtime: plain
+markup, styling and scripting served directly by GitHub Pages, so every page
+in this repository can be opened and inspected exactly as published.
+
+<div align="center">
+
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-222222?style=for-the-badge&logo=githubpages&logoColor=white)
+
+</div>
+
+| Layer | Technology | Where it lives in this repository |
+|---|---|---|
+| Structure | HTML5 | `index.html`, `presentation.html`, `404.html` |
+| Presentation | CSS3 (responsive layout, dark theme) | Inline styles in the HTML pages above |
+| Behaviour | Vanilla JavaScript | Inline scripts in `index.html` and `presentation.html` |
+| Hosting | GitHub Pages | Published from the `main` branch of this repository |
+| Discoverability | `robots.txt` + `sitemap.xml` | Repository root, pointing crawlers at the Pages URLs |
+
+### Checking a page before publishing
+
+1. Serve the folder locally (`python -m http.server 8080`, as above) and open
+   `index.html`, `presentation.html` and `404.html` in turn.
+2. Resize the browser to a narrow mobile width and confirm the layout stays
+   readable with no horizontal scrolling.
+3. Tab through each page with the keyboard only and confirm focus is visible
+   and the skip-to-content link appears first.
+4. After pushing, reload the live Pages URL and confirm the change is served
+   before sharing the link.
