@@ -1,0 +1,71 @@
+name: Content or link correction
+description: Report a broken link, an outdated project detail, a typo, or an accessibility barrier on the portfolio site.
+title: "[Content] "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep this portfolio accurate. Use this form for
+        content-level problems on the live site. For a reproducible software
+        bug, use the Bug report template instead, and for a new idea, use
+        the Feature request template.
+  - type: dropdown
+    id: correction-type
+    attributes:
+      label: What needs correcting?
+      description: Pick the closest category.
+      options:
+        - Broken or wrong link
+        - Outdated or incorrect project detail
+        - Typo or unclear wording
+        - Accessibility barrier (keyboard, contrast, screen reader, motion)
+        - Image that fails to load or lacks useful alt text
+        - Other content issue
+    validations:
+      required: true
+  - type: input
+    id: page-url
+    attributes:
+      label: Page URL
+      description: The exact page where you saw the problem.
+      placeholder: "https://marbdalftah72-spec.github.io/portfolio/"
+    validations:
+      required: true
+  - type: textarea
+    id: current-content
+    attributes:
+      label: What is there now?
+      description: Quote the current text, link target, or behaviour exactly as shown.
+      placeholder: "Example: the project card links to a page that returns 404."
+    validations:
+      required: true
+  - type: textarea
+    id: suggested-correction
+    attributes:
+      label: Suggested correction
+      description: What should it say or link to instead? A source link helps verify project details.
+      placeholder: "Example: point the card to the repository README instead."
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Where did you see it?
+      options:
+        - Desktop browser
+        - Mobile browser
+        - Tablet browser
+        - Screen reader or assistive technology
+        - Not device-specific
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked the live site and the problem is still there.
+          required: true
+        - label: This report contains no secrets, credentials, or private data.
+          required: true
