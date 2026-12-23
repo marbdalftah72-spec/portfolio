@@ -1,0 +1,18 @@
+{
+  "name": "Ammar Abdelfattah — AI Engineer",
+  "short_name": "Ammar",
+  "description": "AI engineering portfolio: machine learning, computer vision, reinforcement learning and systems architecture.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0e17",
+  "theme_color": "#0a0e17",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
