@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flip — Memory Match Game</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', system-ui, sans-serif; }
+  body { background:linear-gradient(160deg,#42275a,#734b6d); min-height:100vh; color:#fff; display:flex; flex-direction:column; align-items:center; padding:36px 16px; }
+  h1 { font-size:1.8rem; } h1 span { color:#ffd166; }
+  .hud { display:flex; gap:28px; margin:14px 0 24px; color:#e8c8e0; font-size:.9rem; }
+  .hud b { color:#fff; font-size:1.2rem; margin-left:6px; font-variant-numeric:tabular-nums; }
+  .grid { display:grid; grid-template-columns:repeat(4,86px); gap:12px; }
+  .card { width:86px; height:86px; perspective:600px; cursor:pointer; }
+  .inner { width:100%; height:100%; position:relative; transform-style:preserve-3d; transition:transform .45s; }
+  .card.flip .inner { transform:rotateY(180deg); }
+  .face { position:absolute; inset:0; border-radius:16px; display:flex; align-items:center; justify-content:center; backface-visibility:hidden; font-size:2.2rem; }
+  .front { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); font-size:1.6rem; color:rgba(255,255,255,.5); }
+  .back { background:#ffd166; transform:rotateY(180deg); }
+  .card.matched { pointer-events:none; }
+  .card.matched .back { background:#7be0a3; animation:pop .4s; }
+  @keyframes pop { 50%{transform:rotateY(180deg) scale(1.15);} }
+  .win { margin-top:26px; text-align:center; display:none; }
+  .win .t { font-size:1.4rem; color:#7be0a3; font-weight:800; margin-bottom:10px; }
+  .again { background:#ffd166; border:none; color:#42275a; padding:12px 30px; border-radius:14px; font-weight:800; cursor:pointer; font-size:1rem; }
+  .new { margin-top:22px; background:transparent; border:1px solid rgba(255,255,255,.4); color:#fff; padding:9px 24px; border-radius:12px; cursor:pointer; }
+</style>
+<meta name="description" content="Memory matching card game in a single HTML file.">
+<style>:focus-visible{outline:3px solid currentColor;outline-offset:3px}img,svg,canvas{max-width:100%}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
+</head>
+<body>
+<noscript><p style="padding:1rem;text-align:center">This app needs JavaScript enabled. / يحتاج هذا التطبيق إلى تفعيل JavaScript.</p></noscript>
+<h1>Flip 🃏 <span>Memory Match</span></h1>
+<div class="hud"><div>Moves<b id="moves">0</b></div><div>Pairs<b id="pairs">0</b>/8</div><div>Time<b id="time">0:00</b></div></div>
+<div class="grid" id="grid"></div>
+<button class="new" onclick="init()">Shuffle new game</button>
+<div class="win" id="win">
+  <div class="t" id="winText"></div>
+  <button class="again" onclick="init()">Play again</button>
+</div>
+<script>
+const EMOJI = ['🍕','🚀','🎧','🐱','🌵','⚽','🎁','🍩'];
+let first = null, lock = false, found = 0, moves = 0, secs = 0, timer = null, started = false;
+function init(){
+  const deck = [...EMOJI, ...EMOJI].sort(()=>Math.random()-.5);
+  document.getElementById('grid').innerHTML = deck.map(e=>`
+    <div class="card" data-e="${e}"><div class="inner">
+      <div class="face front">?</div><div class="face back">${e}</div>
+    </div></div>`).join('');
+  first = null; lock = false; found = 0; moves = 0; secs = 0; started = false;
+  clearInterval(timer);
+  document.getElementById('moves').textContent = 0;
+  document.getElementById('pairs').textContent = 0;
+  document.getElementById('time').textContent = '0:00';
+  document.getElementById('win').style.display = 'none';
+  document.querySelectorAll('.card').forEach(c => c.onclick = () => flip(c));
+}
+function flip(c){
+  if(lock || c.classList.contains('flip')) return;
+  if(!started){ started = true; timer = setInterval(()=>{ secs++; document.getElementById('time').textContent = Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0'); }, 1000); }
+  c.classList.add('flip');
+  if(!first){ first = c; return; }
+  moves++; document.getElementById('moves').textContent = moves;
+  if(first.dataset.e === c.dataset.e){
+    first.classList.add('matched'); c.classList.add('matched');
+    first = null; found++;
+    document.getElementById('pairs').textContent = found;
+    if(found === 8){
+      clearInterval(timer);
+      document.getElementById('winText').textContent = `Finished in ${moves} moves and ${document.getElementById('time').textContent}! 🏆`;
+      document.getElementById('win').style.display = 'block';
+    }
+  } else {
+    lock = true;
+    const a = first; first = null;
+    setTimeout(()=>{ a.classList.remove('flip'); c.classList.remove('flip'); lock = false; }, 750);
+  }
+}
+init();
+</script>
+</body>
+</html>

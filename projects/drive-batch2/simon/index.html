@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse — Simon Memory Game</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', system-ui, sans-serif; }
+  body { background:#11131a; color:#e9ecf5; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  h1 { font-size:1.8rem; margin-bottom:6px; } h1 span { color:#f4d35e; }
+  .sub { color:#7c8499; margin-bottom:28px; font-size:.9rem; }
+  .board { display:grid; grid-template-columns:150px 150px; gap:14px; }
+  .pad { height:150px; border-radius:22px; cursor:pointer; opacity:.45; transition:.12s; border:none; }
+  .pad.lit { opacity:1; transform:scale(1.05); box-shadow:0 0 40px currentColor; }
+  #p0 { background:#ef476f; color:#ef476f; border-radius:22px 22px 8px 22px; }
+  #p1 { background:#06d6a0; color:#06d6a0; border-radius:22px 22px 22px 8px; }
+  #p2 { background:#118ab2; color:#118ab2; border-radius:22px 8px 22px 22px; }
+  #p3 { background:#f4d35e; color:#f4d35e; border-radius:8px 22px 22px 22px; }
+  .bar { display:flex; gap:26px; align-items:center; margin-top:30px; }
+  .lvl { font-size:1rem; color:#7c8499; } .lvl b { color:#f4d35e; font-size:1.4rem; }
+  .start { background:#f4d35e; color:#11131a; border:none; padding:12px 30px; border-radius:14px; font-weight:800; cursor:pointer; font-size:1rem; }
+  .status { margin-top:16px; min-height:24px; color:#7c8499; }
+  .best { margin-top:6px; font-size:.8rem; color:#565e73; }
+</style>
+<meta name="description" content="Simon-style memory sequence game in a single HTML file.">
+<style>:focus-visible{outline:3px solid currentColor;outline-offset:3px}img,svg,canvas{max-width:100%}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
+</head>
+<body>
+<noscript><p style="padding:1rem;text-align:center">This app needs JavaScript enabled. / يحتاج هذا التطبيق إلى تفعيل JavaScript.</p></noscript>
+<h1>Pulse <span>Simon</span></h1>
+<p class="sub">Watch the pattern, repeat it. One mistake and it's over.</p>
+<div class="board">
+  <button class="pad" id="p0" onclick="tap(0)"></button>
+  <button class="pad" id="p1" onclick="tap(1)"></button>
+  <button class="pad" id="p2" onclick="tap(2)"></button>
+  <button class="pad" id="p3" onclick="tap(3)"></button>
+</div>
+<div class="bar">
+  <div class="lvl">Level <b id="lvl">0</b></div>
+  <button class="start" id="start">Start</button>
+</div>
+<div class="status" id="status">Press start to play</div>
+<div class="best" id="best"></div>
+<script>
+const FREQ = [261.6, 329.6, 392.0, 523.3];
+let seq = [], pos = 0, playing = false, best = +(localStorage.getItem('pulse-best')||0);
+document.getElementById('best').textContent = best ? `Best run: level ${best}` : '';
+const AC = window.AudioContext ? new AudioContext() : null;
+function tone(f){
+  if(!AC) return;
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.frequency.value = f; o.connect(g); g.connect(AC.destination);
+  g.gain.setValueAtTime(.12, AC.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .35);
+  o.start(); o.stop(AC.currentTime + .35);
+}
+function light(i, ms=380){
+  const p = document.getElementById('p'+i);
+  p.classList.add('lit'); tone(FREQ[i]);
+  setTimeout(()=>p.classList.remove('lit'), ms);
+}
+function playSeq(){
+  playing = true; pos = 0;
+  document.getElementById('status').textContent = 'Watch…';
+  seq.forEach((v,k) => setTimeout(()=>{
+    light(v);
+    if(k === seq.length-1) setTimeout(()=>{ playing = false; document.getElementById('status').textContent = 'Your turn — repeat it'; }, 500);
+  }, 700*(k+1)));
+}
+function tap(i){
+  if(playing || !seq.length) return;
+  light(i, 220);
+  if(i === seq[pos]){
+    pos++;
+    if(pos === seq.length){
+      document.getElementById('lvl').textContent = seq.length;
+      if(seq.length > best){ best = seq.length; localStorage.setItem('pulse-best', best); document.getElementById('best').textContent = `Best run: level ${best}`; }
+      document.getElementById('status').textContent = 'Nice! Next round…';
+      seq.push(Math.floor(Math.random()*4));
+      setTimeout(playSeq, 900);
+    }
+  } else {
+    document.getElementById('status').textContent = `Game over at level ${seq.length}. Press Start to retry.`;
+    seq = []; document.getElementById('lvl').textContent = 0;
+  }
+}
+document.getElementById('start').onclick = () => { seq = [Math.floor(Math.random()*4)]; playSeq(); };
+</script>
+</body>
+</html>

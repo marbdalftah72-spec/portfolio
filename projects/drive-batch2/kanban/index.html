@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Board — Mini Kanban</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', system-ui, sans-serif; }
+  body { background:#f5f6fa; color:#2f3542; min-height:100vh; }
+  header { padding:30px 34px 10px; }
+  h1 { font-size:1.6rem; } h1 span { color:#5352ed; }
+  .sub { color:#a4b0be; font-size:.9rem; margin-top:4px; }
+  .board { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; padding:24px 34px; }
+  @media(max-width:760px){ .board{grid-template-columns:1fr;} }
+  .col { background:#eceef5; border-radius:18px; padding:16px; min-height:300px; }
+  .col h2 { font-size:.85rem; text-transform:uppercase; letter-spacing:1.5px; color:#747d8c; margin-bottom:14px; display:flex; justify-content:space-between; }
+  .col h2 .n { background:#fff; border-radius:10px; padding:1px 9px; font-size:.75rem; }
+  .col.drag { outline:3px dashed #5352ed; outline-offset:-3px; }
+  .task { background:#fff; border-radius:12px; padding:13px 14px; margin-bottom:10px; box-shadow:0 2px 8px rgba(47,53,66,.07); cursor:grab; font-size:.92rem; display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+  .task:active { cursor:grabbing; }
+  .task .x { color:#ced6e0; cursor:pointer; border:none; background:none; flex-shrink:0; }
+  .task .x:hover { color:#ff6b6b; }
+  .add-row { display:flex; gap:8px; margin-top:6px; }
+  .add-row input { flex:1; border:none; background:#fff; border-radius:10px; padding:11px 13px; font-size:.88rem; outline:none; min-width:0; }
+  .add-row button { background:#5352ed; color:#fff; border:none; border-radius:10px; padding:0 16px; cursor:pointer; font-size:1.1rem; }
+  footer { text-align:center; color:#b2bec9; font-size:.78rem; padding:16px; }
+</style>
+<meta name="description" content="Mini Kanban board with drag-and-drop columns, saved in the browser.">
+<style>:focus-visible{outline:3px solid currentColor;outline-offset:3px}img,svg,canvas{max-width:100%}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
+</head>
+<body>
+<noscript><p style="padding:1rem;text-align:center">This app needs JavaScript enabled. / يحتاج هذا التطبيق إلى تفعيل JavaScript.</p></noscript>
+<header><h1>Board ▦ <span>Mini Kanban</span></h1><p class="sub">Drag tasks between columns. Saved on this device.</p></header>
+<div class="board" id="board"></div>
+<footer>Double-check your day: todo → doing → done.</footer>
+<script>
+const COLS = [['todo','To Do'],['doing','Doing'],['done','Done']];
+let data = JSON.parse(localStorage.getItem('kanban') || 'null') || {todo:['Plan the week','Reply to emails'], doing:['Build something cool'], done:['Wake up early']};
+function save(){ localStorage.setItem('kanban', JSON.stringify(data)); }
+function esc(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function draw(){
+  document.getElementById('board').innerHTML = COLS.map(([id,label]) => `
+    <div class="col" data-col="${id}">
+      <h2>${label}<span class="n">${data[id].length}</span></h2>
+      ${data[id].map((t,i)=>`<div class="task" draggable="true" data-col="${id}" data-i="${i}">${esc(t)}<button class="x" data-col="${id}" data-i="${i}">✕</button></div>`).join('')}
+      <div class="add-row"><input placeholder="Add a task…" data-col="${id}"><button data-col="${id}">+</button></div>
+    </div>`).join('');
+  document.querySelectorAll('.add-row button').forEach(b => b.onclick = () => {
+    const inp = b.previousElementSibling, v = inp.value.trim();
+    if(!v) return;
+    data[b.dataset.col].push(v); save(); draw();
+  });
+  document.querySelectorAll('.add-row input').forEach(inp => inp.onkeydown = e => { if(e.key==='Enter') inp.nextElementSibling.click(); });
+  document.querySelectorAll('.task .x').forEach(x => x.onclick = () => { data[x.dataset.col].splice(+x.dataset.i,1); save(); draw(); });
+  document.querySelectorAll('.task').forEach(t => {
+    t.ondragstart = e => e.dataTransfer.setData('text/plain', JSON.stringify({col:t.dataset.col, i:+t.dataset.i}));
+  });
+  document.querySelectorAll('.col').forEach(c => {
+    c.ondragover = e => { e.preventDefault(); c.classList.add('drag'); };
+    c.ondragleave = () => c.classList.remove('drag');
+    c.ondrop = e => {
+      e.preventDefault(); c.classList.remove('drag');
+      const {col, i} = JSON.parse(e.dataTransfer.getData('text/plain'));
+      const [t] = data[col].splice(i,1);
+      data[c.dataset.col].push(t); save(); draw();
+    };
+  });
+}
+draw();
+</script>
+</body>
+</html>

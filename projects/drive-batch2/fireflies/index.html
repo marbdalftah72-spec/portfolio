@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fireflies</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;background:#050810;color:#cfe0ff;font-family:'Segoe UI',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:24px 16px;overflow-x:hidden}
+h1{font-size:26px;color:#fde68a}
+p.sub{color:#5a6d8f;margin:6px 0 12px;text-align:center}
+canvas{border-radius:14px;cursor:pointer;max-width:100%;background:linear-gradient(#060a18,#0a1226)}
+.panel{display:flex;gap:14px;margin-top:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+label{font-size:13px;color:#8ba3cc}
+button{padding:8px 16px;border:none;border-radius:8px;background:#1c2b4a;color:#cfe0ff;cursor:pointer}
+button:hover{background:#2a3f6b}
+</style>
+<meta name="description" content="Interactive fireflies animation in a single HTML file.">
+<style>:focus-visible{outline:3px solid currentColor;outline-offset:3px}img,svg,canvas{max-width:100%}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
+</head>
+<body>
+<noscript><p style="padding:1rem;text-align:center">This app needs JavaScript enabled. / يحتاج هذا التطبيق إلى تفعيل JavaScript.</p></noscript>
+<h1>Fireflies</h1>
+<p class="sub">A calm night field. Click anywhere to release more fireflies.</p>
+<canvas id="c" width="640" height="400"></canvas>
+<div class="panel">
+<label>Glow size <input id="sz" type="range" min="4" max="20" value="10"></label>
+<button id="night">Toggle moon</button>
+</div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+let flies=[],moon=true;
+function add(px,py){flies.push({x:px??Math.random()*c.width,y:py??Math.random()*c.height,a:Math.random()*Math.PI*2,v:0.3+Math.random()*0.6,ph:Math.random()*7,hue:45+Math.random()*20});}
+for(let i=0;i<40;i++)add();
+c.addEventListener('click',e=>{const r=c.getBoundingClientRect();for(let i=0;i<8;i++)add(e.clientX-r.left+(Math.random()-0.5)*30,e.clientY-r.top+(Math.random()-0.5)*30);});
+document.getElementById('night').addEventListener('click',()=>moon=!moon);
+let t=0;
+function tick(){
+ t+=0.016;
+ const sz=+document.getElementById('sz').value;
+ const g=x.createLinearGradient(0,0,0,c.height);
+ g.addColorStop(0,'#060a18');g.addColorStop(1,'#0a1226');
+ x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
+ // stars
+ x.fillStyle='#ffffff22';
+ for(let i=0;i<50;i++){x.fillRect((i*131)%c.width,(i*77)%240,1.5,1.5);}
+ // moon
+ if(moon){x.beginPath();x.arc(c.width-90,70,32,0,7);x.fillStyle='#fef3c7';x.fill();x.beginPath();x.arc(c.width-80,64,28,0,7);x.fillStyle='#060a18';x.fill();}
+ // grass silhouette
+ x.fillStyle='#08131f';x.beginPath();x.moveTo(0,c.height);
+ for(let i=0;i<=c.width;i+=16)x.lineTo(i,c.height-18-Math.sin(i*0.05)*8-Math.sin(i*0.013)*10);
+ x.lineTo(c.width,c.height);x.fill();
+ for(const f of flies){
+  f.a+=(Math.random()-0.5)*0.3;
+  f.x+=Math.cos(f.a)*f.v;f.y+=Math.sin(f.a)*f.v*0.7;
+  if(f.x<0)f.x=c.width;if(f.x>c.width)f.x=0;if(f.y<0)f.y=c.height;if(f.y>c.height-14)f.y=c.height-14;
+  const glow=(Math.sin(t*2+f.ph)+1)/2;
+  if(glow<0.15)continue;
+  const r=sz*(0.5+glow*0.7);
+  const rg=x.createRadialGradient(f.x,f.y,0,f.x,f.y,r*2.4);
+  rg.addColorStop(0,`hsla(${f.hue},95%,75%,${0.85*glow})`);
+  rg.addColorStop(0.4,`hsla(${f.hue},90%,60%,${0.35*glow})`);
+  rg.addColorStop(1,'transparent');
+  x.fillStyle=rg;x.beginPath();x.arc(f.x,f.y,r*2.4,0,7);x.fill();
+  x.beginPath();x.arc(f.x,f.y,1.6,0,7);x.fillStyle='#fffbe6';x.fill();
+ }
+ requestAnimationFrame(tick);
+}
+tick();
+</script>
+</body>
+</html>

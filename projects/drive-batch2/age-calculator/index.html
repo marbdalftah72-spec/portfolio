@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عمرك بالتفصيل — حاسبة العمر</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
+  body { background:linear-gradient(135deg,#1e3c72,#2a5298); min-height:100vh; color:#fff; display:flex; justify-content:center; }
+  .wrap { max-width:560px; width:100%; padding:48px 24px; }
+  h1 { font-size:1.8rem; text-align:center; } h1 span { color:#ffd166; }
+  .sub { text-align:center; color:#bcd3f5; margin:8px 0 30px; }
+  .card { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15); border-radius:22px; padding:28px; backdrop-filter:blur(6px); }
+  label { display:block; margin-bottom:8px; color:#bcd3f5; font-size:.9rem; }
+  input { width:100%; padding:14px; border-radius:14px; border:none; font-size:1.05rem; outline:none; background:#fff; color:#1e3c72; font-weight:600; }
+  button.go { width:100%; margin-top:18px; background:#ffd166; color:#1e3c72; border:none; padding:15px; border-radius:14px; font-size:1.05rem; font-weight:800; cursor:pointer; }
+  .result { margin-top:26px; display:none; }
+  .big { text-align:center; font-size:1.3rem; margin-bottom:20px; }
+  .big b { color:#ffd166; font-size:1.6rem; }
+  .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .stat { background:rgba(255,255,255,.1); border-radius:16px; padding:16px 8px; text-align:center; }
+  .stat b { display:block; font-size:1.35rem; color:#ffd166; font-variant-numeric:tabular-nums; }
+  .stat span { font-size:.78rem; color:#bcd3f5; }
+  .next { margin-top:18px; text-align:center; background:rgba(255,209,102,.12); border:1px dashed rgba(255,209,102,.5); border-radius:14px; padding:14px; font-size:.92rem; }
+</style>
+<meta name="description" content="Age calculator showing detailed age breakdowns in a single HTML file.">
+<style>:focus-visible{outline:3px solid currentColor;outline-offset:3px}img,svg,canvas{max-width:100%}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
+</head>
+<body>
+<noscript><p style="padding:1rem;text-align:center">This app needs JavaScript enabled. / يحتاج هذا التطبيق إلى تفعيل JavaScript.</p></noscript>
+<div class="wrap">
+  <h1>عمرك <span>بالتفصيل</span> 🎂</h1>
+  <p class="sub">اكتب تاريخ ميلادك وشوف عمرك بكل وحدة زمنية ممكنة.</p>
+  <div class="card">
+    <label>تاريخ ميلادك</label>
+    <input type="date" id="dob">
+    <button class="go" id="calc">احسب عمرى</button>
+    <div class="result" id="result">
+      <div class="big">عمرك <b id="years">0</b> سنة و <b id="months">0</b> شهر و <b id="days">0</b> يوم</div>
+      <div class="grid">
+        <div class="stat"><b id="tMonths">0</b><span>شهر كامل</span></div>
+        <div class="stat"><b id="tWeeks">0</b><span>أسبوع</span></div>
+        <div class="stat"><b id="tDays">0</b><span>يوم</span></div>
+        <div class="stat"><b id="tHours">0</b><span>ساعة</span></div>
+        <div class="stat"><b id="tMins">0</b><span>دقيقة</span></div>
+        <div class="stat"><b id="tHeart">0</b><span>نبضة قلب تقريباً</span></div>
+      </div>
+      <div class="next" id="next"></div>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('calc').onclick = () => {
+  const v = document.getElementById('dob').value;
+  if(!v) return;
+  const dob = new Date(v), now = new Date();
+  if(dob > now) return;
+  let y = now.getFullYear()-dob.getFullYear(), m = now.getMonth()-dob.getMonth(), d = now.getDate()-dob.getDate();
+  if(d<0){ m--; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+  if(m<0){ y--; m += 12; }
+  const days = Math.floor((now-dob)/864e5);
+  document.getElementById('years').textContent = y;
+  document.getElementById('months').textContent = m;
+  document.getElementById('days').textContent = d;
+  document.getElementById('tMonths').textContent = (y*12+m).toLocaleString('ar-EG');
+  document.getElementById('tWeeks').textContent = Math.floor(days/7).toLocaleString('ar-EG');
+  document.getElementById('tDays').textContent = days.toLocaleString('ar-EG');
+  document.getElementById('tHours').textContent = (days*24).toLocaleString('ar-EG');
+  document.getElementById('tMins').textContent = (days*24*60).toLocaleString('ar-EG');
+  document.getElementById('tHeart').textContent = Math.round(days*24*60*72/1e6)+' مليون';
+  let nb = new Date(now.getFullYear(), dob.getMonth(), dob.getDate());
+  if(nb <= now) nb = new Date(now.getFullYear()+1, dob.getMonth(), dob.getDate());
+  const left = Math.ceil((nb-now)/864e5);
+  document.getElementById('next').textContent = `🎉 فاضل ${left} يوم على عيد ميلادك الجاي (هتبقى ${y+1} سنة)`;
+  document.getElementById('result').style.display = 'block';
+};
+</script>
+</body>
+</html>

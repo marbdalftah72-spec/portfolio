@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الروليت — عجلة القرار</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
+  body { background:linear-gradient(160deg,#240b36,#c31432); min-height:100vh; color:#fff; display:flex; justify-content:center; }
+  .wrap { max-width:900px; width:100%; padding:44px 24px; display:grid; grid-template-columns:1fr 1fr; gap:36px; align-items:start; }
+  @media(max-width:720px){ .wrap{grid-template-columns:1fr;} }
+  .head { grid-column:1/-1; text-align:center; }
+  h1 { font-size:2rem; } h1 span { color:#ffd166; }
+  .sub { color:rgba(255,255,255,.7); margin-top:6px; }
+  .wheel-box { position:relative; text-align:center; }
+  canvas { max-width:100%; filter:drop-shadow(0 18px 40px rgba(0,0,0,.4)); }
+  .pointer { position:absolute; top:-8px; right:50%; transform:translateX(50%); font-size:2rem; color:#ffd166; text-shadow:0 2px 8px rgba(0,0,0,.5); }
+  .spin { margin-top:18px; background:#ffd166; color:#240b36; border:none; padding:15px 46px; border-radius:16px; font-size:1.15rem; font-weight:800; cursor:pointer; box-shadow:0 10px 30px rgba(255,209,102,.35); }
+  .spin:disabled { opacity:.5; cursor:default; }
+  .panel { background:rgba(255,255,255,.08); border-radius:20px; padding:24px; }
+  .panel h2 { font-size:1rem; margin-bottom:14px; color:#ffd166; }
+  .row { display:flex; gap:10px; margin-bottom:14px; }
+  .row input { flex:1; background:rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.2); color:#fff; padding:12px 16px; border-radius:12px; outline:none; min-width:0; }
+  .row button { background:#ffd166; color:#240b36; border:none; padding:0 20px; border-radius:12px; font-weight:800; cursor:pointer; font-size:1.2rem; }
+  .opts { display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto; }
+  .opt { background:rgba(0,0,0,.25); padding:10px 14px; border-radius:10px; display:flex; justify-content:space-between; font-size:.92rem; }
+  .opt b { color:#ff8fa3; cursor:pointer; }
+  .winner { margin-top:16px; text-align:center; font-size:1.3rem; font-weight:800; color:#ffd166; min-height:32px; }
+</style>
+<meta name="description" content="Decision wheel / roulette picker in a single HTML file.">
+<style>:focus-visible{outline:3px solid currentColor;outline-offset:3px}img,svg,canvas{max-width:100%}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
+</head>
+<body>
+<noscript><p style="padding:1rem;text-align:center">This app needs JavaScript enabled. / يحتاج هذا التطبيق إلى تفعيل JavaScript.</p></noscript>
+<div class="wrap">
+  <div class="head"><h1>الروليت 🎡 <span>عجلة القرار</span></h1><p class="sub">مش عارف تختار؟ سيبها للعجلة.</p></div>
+  <div class="wheel-box">
+    <div class="pointer">▼</div>
+    <canvas id="wheel" width="440" height="440"></canvas>
+    <br><button class="spin" id="spin">لفّ العجلة</button>
+  </div>
+  <div class="panel">
+    <h2>الاختيارات</h2>
+    <div class="row"><input id="opt" placeholder="ضيف اختيار… مثلا: بيتزا"><button id="add">+</button></div>
+    <div class="opts" id="opts"></div>
+    <div class="winner" id="winner"></div>
+  </div>
+</div>
+<script>
+const COLORS = ['#ffd166','#ef476f','#06d6a0','#118ab2','#f78c6b','#c77dff','#8ac926','#ff8fa3'];
+let opts = ['بيتزا','كشري','برجر','سوشي'], angle = 0, spinning = false;
+const cv = document.getElementById('wheel'), ctx = cv.getContext('2d');
+function draw(){
+  const n = opts.length, r = 220;
+  ctx.clearRect(0,0,440,440);
+  if(!n){ return; }
+  const arc = 2*Math.PI/n;
+  opts.forEach((o,i) => {
+    ctx.beginPath(); ctx.moveTo(r,r);
+    ctx.arc(r, r, r-6, angle + i*arc, angle + (i+1)*arc);
+    ctx.fillStyle = COLORS[i % COLORS.length]; ctx.fill();
+    ctx.save(); ctx.translate(r,r); ctx.rotate(angle + (i+.5)*arc);
+    ctx.fillStyle = '#240b36'; ctx.font = 'bold 17px Segoe UI'; ctx.textAlign = 'center';
+    ctx.fillText(o.length > 12 ? o.slice(0,11)+'…' : o, r*0.6, 6);
+    ctx.restore();
+  });
+  ctx.beginPath(); ctx.arc(r,r,26,0,7); ctx.fillStyle = '#240b36'; ctx.fill();
+}
+function drawOpts(){
+  document.getElementById('opts').innerHTML = opts.map((o,i)=>`<div class="opt">${o}<b onclick="rm(${i})">✕</b></div>`).join('');
+  draw();
+}
+function rm(i){ opts.splice(i,1); drawOpts(); }
+document.getElementById('add').onclick = () => {
+  const v = document.getElementById('opt').value.trim();
+  if(v){ opts.push(v); document.getElementById('opt').value=''; drawOpts(); }
+};
+document.getElementById('opt').onkeydown = e => { if(e.key==='Enter') document.getElementById('add').click(); };
+document.getElementById('spin').onclick = () => {
+  if(spinning || opts.length < 2){ document.getElementById('winner').textContent = opts.length<2 ? 'ضيف اختيارين على الأقل!' : ''; return; }
+  spinning = true; document.getElementById('spin').disabled = true;
+  document.getElementById('winner').textContent = '';
+  const spins = 6 + Math.random()*4, dur = 4200, start = performance.now(), a0 = angle, total = spins*2*Math.PI + Math.random()*2*Math.PI;
+  function frame(t){
+    const p = Math.min((t-start)/dur, 1), e = 1 - Math.pow(1-p, 3);
+    angle = a0 + total*e; draw();
+    if(p < 1) requestAnimationFrame(frame);
+    else {
+      spinning = false; document.getElementById('spin').disabled = false;
+      const n = opts.length, arc = 2*Math.PI/n;
+      const pointerAngle = ((3*Math.PI/2 - angle) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI);
+      const idx = Math.floor(pointerAngle / arc) % n;
+      document.getElementById('winner').textContent = `🎉 الاختيار: ${opts[idx]}`;
+    }
+  }
+  requestAnimationFrame(frame);
+};
+drawOpts();
+</script>
+</body>
+</html>

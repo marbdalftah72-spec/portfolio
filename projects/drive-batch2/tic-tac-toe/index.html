@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XO Arena — Tic Tac Toe vs Computer</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', system-ui, sans-serif; }
+  body { background:#0b132b; color:#eaf0ff; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  h1 { font-size:1.9rem; margin-bottom:4px; } h1 span { color:#5bc0be; }
+  .diff { display:flex; gap:10px; margin:16px 0 24px; }
+  .diff button { background:#1c2541; color:#9fb3d9; border:1px solid #3a506b; padding:9px 22px; border-radius:20px; cursor:pointer; }
+  .diff button.active { background:#5bc0be; color:#0b132b; border-color:#5bc0be; font-weight:700; }
+  .score { display:flex; gap:30px; margin-bottom:22px; font-size:.85rem; color:#9fb3d9; }
+  .score b { color:#fff; font-size:1.2rem; margin-left:6px; }
+  .board { display:grid; grid-template-columns:repeat(3,110px); gap:12px; }
+  .cell { width:110px; height:110px; background:#1c2541; border-radius:18px; border:none; font-size:3rem; font-weight:800; cursor:pointer; color:#5bc0be; transition:.15s; display:flex; align-items:center; justify-content:center; }
+  .cell:hover:not(:disabled) { background:#27355c; transform:scale(1.04); }
+  .cell.o { color:#ff7b9c; }
+  .cell.win { background:#2f6f5e; color:#fff; animation:pulse .5s; }
+  @keyframes pulse { 50%{transform:scale(1.08);} }
+  .status { margin-top:22px; font-size:1.1rem; min-height:28px; color:#9fb3d9; }
+  .again { margin-top:8px; background:transparent; color:#5bc0be; border:1px solid #5bc0be; padding:10px 26px; border-radius:14px; cursor:pointer; font-size:.95rem; }
+  .again:hover { background:#5bc0be; color:#0b132b; }
+</style>
+<meta name="description" content="Tic Tac Toe game against the computer in a single HTML file.">
+<style>:focus-visible{outline:3px solid currentColor;outline-offset:3px}img,svg,canvas{max-width:100%}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
+</head>
+<body>
+<noscript><p style="padding:1rem;text-align:center">This app needs JavaScript enabled. / يحتاج هذا التطبيق إلى تفعيل JavaScript.</p></noscript>
+<h1>XO <span>Arena</span></h1>
+<div class="diff">
+  <button class="active" data-d="easy">Easy</button>
+  <button data-d="hard">Unbeatable</button>
+</div>
+<div class="score">You<b id="sYou">0</b> Draws<b id="sDraw">0</b> Computer<b id="sCpu">0</b></div>
+<div class="board" id="board"></div>
+<div class="status" id="status">Your turn — you are X</div>
+<button class="again" id="again">New round</button>
+<script>
+let board = Array(9).fill(''), over = false, diff = 'easy';
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const boardEl = document.getElementById('board'), status = document.getElementById('status');
+function draw(){
+  boardEl.innerHTML = board.map((v,i)=>`<button class="cell ${v==='O'?'o':''}" data-i="${i}" ${v||over?'disabled':''}>${v}</button>`).join('');
+  boardEl.querySelectorAll('.cell').forEach(c => c.onclick = () => play(+c.dataset.i));
+}
+function winner(b){
+  for(const [a,c,d] of LINES) if(b[a] && b[a]===b[c] && b[a]===b[d]) return {p:b[a], line:[a,c,d]};
+  return b.every(x=>x) ? {p:'draw'} : null;
+}
+function minimax(b, isMax){
+  const w = winner(b);
+  if(w) return w.p==='O' ? 10 : w.p==='X' ? -10 : 0;
+  let best = isMax ? -99 : 99;
+  for(let i=0;i<9;i++) if(!b[i]){
+    b[i] = isMax?'O':'X';
+    best = isMax ? Math.max(best, minimax(b,false)) : Math.min(best, minimax(b,true));
+    b[i] = '';
+  }
+  return best;
+}
+function cpu(){
+  let i;
+  if(diff==='easy' && Math.random()<.55){ const e = board.map((v,i)=>v?-1:i).filter(x=>x>=0); i = e[Math.floor(Math.random()*e.length)]; }
+  else { let best=-99; for(let j=0;j<9;j++) if(!board[j]){ board[j]='O'; const s=minimax(board,false); board[j]=''; if(s>best){best=s;i=j;} } }
+  board[i]='O'; check(); draw();
+}
+function play(i){
+  if(over || board[i]) return;
+  board[i]='X'; check(); draw();
+  if(!over){ status.textContent='Computer thinking…'; setTimeout(()=>{ if(!over){ cpu(); if(!over) status.textContent='Your turn'; } }, 350); }
+}
+function check(){
+  const w = winner(board);
+  if(!w) return;
+  over = true;
+  if(w.p==='draw'){ status.textContent="It's a draw 🤝"; bump('sDraw'); }
+  else if(w.p==='X'){ status.textContent='You win! 🎉'; bump('sYou'); markWin(w.line); }
+  else { status.textContent='Computer wins 🤖'; bump('sCpu'); markWin(w.line); }
+}
+function markWin(line){ setTimeout(()=>line.forEach(i=>boardEl.children[i].classList.add('win')), 10); }
+function bump(id){ document.getElementById(id).textContent = +document.getElementById(id).textContent + 1; }
+document.getElementById('again').onclick = () => { board = Array(9).fill(''); over=false; status.textContent='Your turn — you are X'; draw(); };
+document.querySelectorAll('.diff button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.diff button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); diff = b.dataset.d;
+  board = Array(9).fill(''); over=false; draw();
+});
+draw();
+</script>
+</body>
+</html>

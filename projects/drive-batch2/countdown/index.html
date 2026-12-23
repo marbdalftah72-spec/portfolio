@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Almost There — Event Countdown</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', system-ui, sans-serif; }
+  body { background:linear-gradient(160deg,#0f2027,#203a43,#2c5364); min-height:100vh; color:#eef6f9; display:flex; justify-content:center; }
+  .wrap { max-width:640px; width:100%; padding:52px 24px; text-align:center; }
+  h1 { font-size:1.9rem; font-weight:300; letter-spacing:2px; } h1 b { color:#7fe7dc; font-weight:800; }
+  .sub { color:#9dc3cc; margin:10px 0 34px; font-size:.95rem; }
+  .form { display:flex; flex-direction:column; gap:12px; margin-bottom:30px; }
+  .form input { background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.2); color:#fff; padding:14px 18px; border-radius:14px; font-size:1rem; outline:none; }
+  .form input::placeholder { color:#7fa8b3; }
+  .form button { background:#7fe7dc; color:#0f2027; border:none; padding:14px; border-radius:14px; font-size:1rem; font-weight:800; cursor:pointer; }
+  .event-name { font-size:1.3rem; color:#7fe7dc; margin-bottom:18px; min-height:24px; }
+  .cells { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .cell { background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); border-radius:20px; padding:26px 8px; }
+  .cell b { display:block; font-size:2.6rem; font-variant-numeric:tabular-nums; }
+  .cell span { font-size:.75rem; color:#9dc3cc; letter-spacing:2px; text-transform:uppercase; }
+  .done { margin-top:24px; font-size:1.4rem; color:#7fe7dc; display:none; }
+  .hint { margin-top:26px; color:#5f8a95; font-size:.78rem; }
+</style>
+<meta name="description" content="Event countdown timer in a single HTML file.">
+<style>:focus-visible{outline:3px solid currentColor;outline-offset:3px}img,svg,canvas{max-width:100%}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
+</head>
+<body>
+<noscript><p style="padding:1rem;text-align:center">This app needs JavaScript enabled. / يحتاج هذا التطبيق إلى تفعيل JavaScript.</p></noscript>
+<div class="wrap">
+  <h1>ALMOST <b>THERE</b></h1>
+  <p class="sub">Count down to anything: an exam, a trip, a wedding, a launch.</p>
+  <div class="form">
+    <input id="name" placeholder="What are you counting down to?">
+    <input id="date" type="datetime-local">
+    <button id="set">Start the countdown</button>
+  </div>
+  <div class="event-name" id="evName"></div>
+  <div class="cells">
+    <div class="cell"><b id="d">0</b><span>days</span></div>
+    <div class="cell"><b id="h">0</b><span>hours</span></div>
+    <div class="cell"><b id="m">0</b><span>mins</span></div>
+    <div class="cell"><b id="s">0</b><span>secs</span></div>
+  </div>
+  <div class="done" id="done">🎉 It's time!</div>
+  <p class="hint">Your countdown is saved on this device.</p>
+</div>
+<script>
+let target = null, name = '';
+const saved = JSON.parse(localStorage.getItem('countdown') || 'null');
+if(saved){ target = saved.t; name = saved.n; }
+function tick(){
+  if(!target) return;
+  document.getElementById('evName').textContent = name ? `⏳ ${name}` : '';
+  const left = target - Date.now();
+  if(left <= 0){
+    ['d','h','m','s'].forEach(id=>document.getElementById(id).textContent = '0');
+    document.getElementById('done').style.display = 'block';
+    return;
+  }
+  document.getElementById('done').style.display = 'none';
+  document.getElementById('d').textContent = Math.floor(left/864e5);
+  document.getElementById('h').textContent = Math.floor(left/36e5)%24;
+  document.getElementById('m').textContent = Math.floor(left/6e4)%60;
+  document.getElementById('s').textContent = Math.floor(left/1e3)%60;
+}
+document.getElementById('set').onclick = () => {
+  const d = document.getElementById('date').value;
+  if(!d) return;
+  target = new Date(d).getTime();
+  name = document.getElementById('name').value.trim();
+  localStorage.setItem('countdown', JSON.stringify({t:target, n:name}));
+  tick();
+};
+setInterval(tick, 1000); tick();
+</script>
+</body>
+</html>

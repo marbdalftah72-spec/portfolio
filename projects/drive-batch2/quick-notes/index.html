@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ملاحظاتي — نوتس سريعة</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
+  body { background:#fff8e7; color:#3a332a; min-height:100vh; }
+  .wrap { max-width:860px; margin:0 auto; padding:42px 22px; }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:26px; flex-wrap:wrap; gap:12px; }
+  h1 { font-size:1.8rem; } h1 span { color:#e8a33d; }
+  .search { padding:11px 18px; border-radius:14px; border:2px solid #ecd9a8; font-size:.95rem; outline:none; width:230px; background:#fff; }
+  .editor { background:#fff; border-radius:18px; padding:18px; box-shadow:0 6px 20px rgba(58,51,42,.08); margin-bottom:26px; }
+  .editor input { width:100%; border:none; font-size:1.15rem; font-weight:700; outline:none; margin-bottom:8px; }
+  .editor textarea { width:100%; border:none; resize:vertical; min-height:70px; font-size:.95rem; outline:none; font-family:inherit; line-height:1.7; }
+  .editor .row { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
+  .colors { display:flex; gap:8px; }
+  .dot { width:22px; height:22px; border-radius:50%; cursor:pointer; border:2px solid transparent; }
+  .dot.sel { border-color:#3a332a; }
+  .save { background:#e8a33d; color:#fff; border:none; padding:10px 26px; border-radius:12px; font-weight:700; cursor:pointer; }
+  .notes { columns:2; column-gap:16px; }
+  @media(max-width:620px){ .notes{columns:1;} }
+  .note { break-inside:avoid; border-radius:16px; padding:18px; margin-bottom:16px; box-shadow:0 4px 14px rgba(58,51,42,.08); position:relative; }
+  .note h3 { font-size:1.05rem; margin-bottom:8px; }
+  .note p { font-size:.9rem; line-height:1.7; white-space:pre-wrap; color:#5a5142; }
+  .note .del { position:absolute; top:12px; left:12px; background:none; border:none; cursor:pointer; color:rgba(0,0,0,.3); font-size:1rem; }
+  .note .del:hover { color:#d64545; }
+  .note .date { font-size:.7rem; color:rgba(0,0,0,.35); margin-top:10px; }
+  .empty { text-align:center; color:#b3a483; padding:40px 0; }
+</style>
+<meta name="description" content="Quick notes app that saves notes in the browser.">
+<style>:focus-visible{outline:3px solid currentColor;outline-offset:3px}img,svg,canvas{max-width:100%}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
+</head>
+<body>
+<noscript><p style="padding:1rem;text-align:center">This app needs JavaScript enabled. / يحتاج هذا التطبيق إلى تفعيل JavaScript.</p></noscript>
+<div class="wrap">
+  <div class="top">
+    <h1>ملاحظاتي 📝 <span>السريعة</span></h1>
+    <input class="search" id="search" placeholder="دوّر في النوتس…">
+  </div>
+  <div class="editor">
+    <input id="title" placeholder="عنوان الملاحظة">
+    <textarea id="body" placeholder="اكتب اللي في دماغك هنا…"></textarea>
+    <div class="row">
+      <div class="colors" id="colors"></div>
+      <button class="save" id="save">احفظ</button>
+    </div>
+  </div>
+  <div class="notes" id="notes"></div>
+</div>
+<script>
+const COLORS = ['#ffffff','#ffe8a3','#ffd1dc','#cdeac0','#bcd4f7','#e5ccf5'];
+let sel = COLORS[1], notes = JSON.parse(localStorage.getItem('qnotes') || '[]');
+const cEl = document.getElementById('colors');
+COLORS.forEach(c => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (c===sel?' sel':''); d.style.background = c;
+  d.onclick = () => { sel = c; document.querySelectorAll('.dot').forEach(x=>x.classList.remove('sel')); d.classList.add('sel'); };
+  cEl.appendChild(d);
+});
+function save(){ localStorage.setItem('qnotes', JSON.stringify(notes)); }
+function draw(filter=''){
+  const el = document.getElementById('notes');
+  const list = notes.filter(n => (n.t+n.b).includes(filter));
+  el.innerHTML = list.length ? list.map(n => `
+    <div class="note" style="background:${n.c}">
+      <button class="del" onclick="del(${n.id})">✕</button>
+      <h3>${n.t || 'بدون عنوان'}</h3><p>${n.b}</p>
+      <div class="date">${n.d}</div>
+    </div>`).join('') : '<div class="empty">مفيش نوتس هنا — اكتب أول واحدة فوق ✏️</div>';
+}
+function esc(s){ const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+document.getElementById('save').onclick = () => {
+  const t = esc(document.getElementById('title').value.trim()), b = esc(document.getElementById('body').value.trim());
+  if(!t && !b) return;
+  notes.unshift({id:Date.now(), t, b, c:sel, d:new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})});
+  document.getElementById('title').value=''; document.getElementById('body').value='';
+  save(); draw(document.getElementById('search').value);
+};
+function del(id){ notes = notes.filter(n=>n.id!==id); save(); draw(document.getElementById('search').value); }
+document.getElementById('search').oninput = e => draw(e.target.value.trim());
+draw();
+</script>
+</body>
+</html>

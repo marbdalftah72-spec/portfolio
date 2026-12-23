@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبر نفسك — مسابقة معلومات عامة</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
+  body { background:#f4f1ea; color:#2b2620; min-height:100vh; display:flex; justify-content:center; }
+  .wrap { max-width:600px; width:100%; padding:48px 22px; }
+  h1 { text-align:center; font-size:1.8rem; } h1 span { color:#c1440e; }
+  .sub { text-align:center; color:#8a7f6d; margin:8px 0 28px; }
+  .card { background:#fff; border-radius:22px; padding:30px; box-shadow:0 10px 30px rgba(43,38,32,.1); }
+  .prog-row { display:flex; justify-content:space-between; font-size:.82rem; color:#8a7f6d; margin-bottom:8px; }
+  .bar { height:8px; background:#efe9dd; border-radius:6px; overflow:hidden; margin-bottom:24px; }
+  .bar i { display:block; height:100%; background:#c1440e; border-radius:6px; transition:width .4s; }
+  .q { font-size:1.25rem; font-weight:700; margin-bottom:22px; line-height:1.6; }
+  .opt { display:block; width:100%; text-align:right; background:#faf7f0; border:2px solid #e8e0d0; border-radius:14px; padding:14px 18px; margin-bottom:10px; font-size:1rem; cursor:pointer; transition:.15s; }
+  .opt:hover { border-color:#c1440e; }
+  .opt.right { background:#e6f4e8; border-color:#4caf50; color:#2e7d32; font-weight:700; }
+  .opt.wrong { background:#fdecea; border-color:#e57373; color:#c62828; }
+  .opt:disabled { cursor:default; }
+  .fb { min-height:26px; font-weight:700; margin-top:6px; }
+  .next { width:100%; margin-top:10px; background:#c1440e; color:#fff; border:none; padding:14px; border-radius:14px; font-size:1rem; font-weight:800; cursor:pointer; display:none; }
+  .final { text-align:center; display:none; }
+  .final .score { font-size:3.4rem; font-weight:800; color:#c1440e; }
+  .final .msg { color:#8a7f6d; margin:8px 0 20px; }
+  .restart { background:#2b2620; color:#fff; border:none; padding:13px 32px; border-radius:14px; font-weight:700; cursor:pointer; }
+</style>
+<meta name="description" content="Arabic general-knowledge quiz in a single HTML file.">
+<style>:focus-visible{outline:3px solid currentColor;outline-offset:3px}img,svg,canvas{max-width:100%}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
+</head>
+<body>
+<noscript><p style="padding:1rem;text-align:center">This app needs JavaScript enabled. / يحتاج هذا التطبيق إلى تفعيل JavaScript.</p></noscript>
+<div class="wrap">
+  <h1>اختبر <span>نفسك</span> 🧠</h1>
+  <p class="sub">١٠ أسئلة معلومات عامة — شوف هتجيب كام منهم.</p>
+  <div class="card">
+    <div id="quiz">
+      <div class="prog-row"><span id="qnum"></span><span id="score">النقاط: 0</span></div>
+      <div class="bar"><i id="bar" style="width:0%"></i></div>
+      <div class="q" id="q"></div>
+      <div id="opts"></div>
+      <div class="fb" id="fb"></div>
+      <button class="next" id="next">السؤال اللي بعده ←</button>
+    </div>
+    <div class="final" id="final">
+      <div class="score" id="fScore"></div>
+      <div class="msg" id="fMsg"></div>
+      <button class="restart" onclick="start()">العب تاني</button>
+    </div>
+  </div>
+</div>
+<script>
+const QS = [
+ {q:'أكبر دولة في العالم من حيث المساحة؟', o:['الصين','روسيا','كندا','أمريكا'], a:1},
+ {q:'كم عدد ألوان قوس قزح؟', o:['٥','٦','٧','٨'], a:2},
+ {q:'أطول نهر في العالم؟', o:['الأمازون','النيل','الدانوب','اليانجتسي'], a:1},
+ {q:'في أي سنة نزل الإنسان على القمر أول مرة؟', o:['١٩٥٩','١٩٦٥','١٩٦٩','١٩٧٥'], a:2},
+ {q:'عاصمة اليابان؟', o:['أوساكا','كيوتو','طوكيو','سول'], a:2},
+ {q:'كم لاعب في فريق كرة القدم جوه الملعب؟', o:['٩','١٠','١١','١٢'], a:2},
+ {q:'أكثر عنصر موجود في الكون؟', o:['الأكسجين','الهيدروجين','الكربون','الحديد'], a:1},
+ {q:'مين رسم لوحة الموناليزا؟', o:['فان جوخ','بيكاسو','دافينشي','مايكل أنجلو'], a:2},
+ {q:'أصغر دولة في العالم؟', o:['موناكو','الفاتيكان','مالطا','البحرين'], a:1},
+ {q:'كم عدد عظام جسم الإنسان البالغ؟', o:['١٨٦','٢٠٦','٢٢٦','٢٥٦'], a:1},
+];
+let i = 0, score = 0, answered = false;
+function start(){
+  i = 0; score = 0;
+  document.getElementById('final').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  show();
+}
+function show(){
+  answered = false;
+  const q = QS[i];
+  document.getElementById('qnum').textContent = `سؤال ${i+1} من ${QS.length}`;
+  document.getElementById('score').textContent = `النقاط: ${score}`;
+  document.getElementById('bar').style.width = (i/QS.length*100)+'%';
+  document.getElementById('q').textContent = q.q;
+  document.getElementById('fb').textContent = '';
+  document.getElementById('next').style.display = 'none';
+  document.getElementById('opts').innerHTML = q.o.map((o,k)=>`<button class="opt" onclick="pick(${k})">${o}</button>`).join('');
+}
+function pick(k){
+  if(answered) return;
+  answered = true;
+  const opts = document.querySelectorAll('.opt'), right = QS[i].a;
+  opts.forEach(o=>o.disabled = true);
+  opts[right].classList.add('right');
+  if(k === right){ score++; document.getElementById('fb').textContent = 'صح! 👏'; document.getElementById('fb').style.color = '#2e7d32'; }
+  else { opts[k].classList.add('wrong'); document.getElementById('fb').textContent = 'غلط — الإجابة باللون الأخضر'; document.getElementById('fb').style.color = '#c62828'; }
+  document.getElementById('score').textContent = `النقاط: ${score}`;
+  document.getElementById('bar').style.width = ((i+1)/QS.length*100)+'%';
+  document.getElementById('next').style.display = 'block';
+}
+document.getElementById('next').onclick = () => {
+  i++;
+  if(i < QS.length) show();
+  else {
+    document.getElementById('quiz').style.display = 'none';
+    document.getElementById('final').style.display = 'block';
+    document.getElementById('fScore').textContent = `${score}/${QS.length}`;
+    const msgs = ['محتاج تقرا أكتر 📚','مش وحش، بس تقدر أحسن','كويس جداً! 👍','ممتاز! معلوماتك قوية 🌟','عبقري! 🏆'];
+    document.getElementById('fMsg').textContent = msgs[Math.min(Math.floor(score/2), 4)];
+  }
+};
+start();
+</script>
+</body>
+</html>
