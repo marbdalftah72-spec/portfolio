@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>White Noise Mixer</title>
+<meta name="description" content="White Noise Mixer - single-file web app, runs locally in the browser with no build step.">
+<meta name="theme-color" content="#0f172a">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{min-height:100vh;background:#0f172a;color:#e2e8f0;display:flex;flex-direction:column;align-items:center;padding:24px}
+h1{margin-bottom:4px}h1 span{color:#38bdf8}
+.sub{color:#94a3b8;font-size:13px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;width:min(760px,94vw)}
+.ch{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:18px;transition:.3s}
+.ch.on{border-color:#38bdf8;box-shadow:0 0 24px rgba(56,189,248,.25)}
+.ch h3{margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.ch h3 button{background:#334155;border:none;color:#fff;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:13px}
+.ch.on h3 button{background:#38bdf8;color:#0f172a;font-weight:700}
+input[type=range]{width:100%;accent-color:#38bdf8}
+.master{margin-top:16px;background:#1e293b;border-radius:14px;padding:14px 22px;width:min(760px,94vw)}
+.timerRow{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap}
+.timerRow button{background:#334155;border:none;color:#fff;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:13px}
+#timer{font-variant-numeric:tabular-nums;font-weight:700;color:#38bdf8}
+:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<h1>White Noise <span>Mixer</span></h1>
+<div class="sub">Mix rain, waves and more. Everything is generated in your browser.</div>
+<div class="grid" id="grid"></div>
+<div class="master">
+  <b>Master volume</b>
+  <input type="range" id="master" min="0" max="100" value="80">
+  <div class="timerRow">Sleep timer:
+    <button data-min="5">5m</button><button data-min="15">15m</button><button data-min="30">30m</button>
+    <button data-min="0">Off</button><span id="timer">--:--</span>
+  </div>
+</div>
+<script>
+let ac=null,masterGain=null,timerEnd=null;
+const channels=[];
+function ensureCtx(){
+ if(ac)return;
+ ac=new(window.AudioContext||window.webkitAudioContext)();
+ masterGain=ac.createGain();masterGain.connect(ac.destination);
+ masterGain.gain.value=document.getElementById('master').value/100;
+}
+function noiseBuffer(type){
+ const len=ac.sampleRate*4,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+ let b0=0,b1=0,b2=0;
+ for(let i=0;i<len;i++){
+  const w=Math.random()*2-1;
+  if(type==='white')d[i]=w;
+  else if(type==='pink'){b0=0.99765*b0+w*0.099046;b1=0.96300*b1+w*0.2965164;b2=0.5700*b2+w*1.0526913;d[i]=(b0+b1+b2+w*0.1848)*0.25}
+  else{b0=(b0+0.02*w)/1.02;d[i]=b0*3.5}
+ }
+ return buf;
+}
+const defs=[
+ {name:'Rain 🌧️',type:'pink',filter:2200},
+ {name:'Ocean 🌊',type:'brown',filter:600,lfo:0.15},
+ {name:'Wind 🍃',type:'brown',filter:900,lfo:0.3},
+ {name:'Fan 🌀',type:'white',filter:500},
+ {name:'Cafe ☕',type:'brown',filter:1800,lfo:0.08},
+ {name:'Night 🦗',type:'white',filter:5200,lfo:6},
+];
+const grid=document.getElementById('grid');
+defs.forEach(def=>{
+ const el=document.createElement('div');el.className='ch';
+ el.innerHTML=`<h3>${def.name}<button>Play</button></h3><input type="range" min="0" max="100" value="70">`;
+ grid.appendChild(el);
+ const ch={def,el,src:null,gain:null,playing:false};
+ channels.push(ch);
+ const btn=el.querySelector('button'),vol=el.querySelector('input');
+ vol.oninput=()=>{if(ch.gain)ch.gain.gain.value=vol.value/100};
+ btn.onclick=()=>{
+  ensureCtx();
+  if(ch.playing){ch.src.stop();ch.src=null;ch.playing=false;el.classList.remove('on');btn.textContent='Play';return}
+  ch.src=ac.createBufferSource();ch.src.buffer=noiseBuffer(def.type);ch.src.loop=true;
+  const flt=ac.createBiquadFilter();flt.type='lowpass';flt.frequency.value=def.filter;
+  ch.gain=ac.createGain();ch.gain.gain.value=vol.value/100;
+  ch.src.connect(flt).connect(ch.gain).connect(masterGain);
+  if(def.lfo){
+   const lfo=ac.createOscillator(),lg=ac.createGain();
+   lfo.frequency.value=def.lfo;lg.gain.value=def.filter*.5;
+   lfo.connect(lg).connect(flt.frequency);lfo.start();
+   ch.src.onended=()=>lfo.stop();
+  }
+  ch.src.start();ch.playing=true;el.classList.add('on');btn.textContent='Stop';
+ };
+});
+document.getElementById('master').oninput=e=>{if(masterGain)masterGain.gain.value=e.target.value/100};
+document.querySelectorAll('.timerRow button').forEach(b=>b.onclick=()=>{
+ const m=+b.dataset.min;
+ timerEnd=m?Date.now()+m*60000:null;
+});
+setInterval(()=>{
+ const el=document.getElementById('timer');
+ if(!timerEnd){el.textContent='--:--';return}
+ const s=Math.max(0,Math.round((timerEnd-Date.now())/1000));
+ el.textContent=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+ if(s===0){channels.forEach(c=>{if(c.playing){c.src.stop();c.playing=false;c.el.classList.remove('on');c.el.querySelector('button').textContent='Play'}});timerEnd=null}
+},1000);
+</script>
+</body>
+</html>

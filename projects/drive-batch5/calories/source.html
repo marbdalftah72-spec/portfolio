@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عداد السعرات</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{min-height:100vh;background:linear-gradient(135deg,#11998e,#38ef7d);display:flex;flex-direction:column;align-items:center;padding:24px;color:#fff}
+h1{margin-bottom:6px}
+.sub{opacity:.85;margin-bottom:18px;font-size:14px}
+.card{background:rgba(255,255,255,.12);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:18px;width:min(520px,94vw);margin-bottom:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+select,input,button{padding:12px 14px;border-radius:10px;border:none;font-size:15px;font-family:inherit}
+select,input{flex:1;min-width:110px;background:#fff;color:#333}
+button{background:#0b3d36;color:#fff;cursor:pointer;font-weight:700}
+button:hover{opacity:.9}
+.ring{display:flex;align-items:center;gap:18px;justify-content:center;margin:8px 0 14px;flex-wrap:wrap}
+.big{font-size:40px;font-weight:800;color:#ffd166}
+.item{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.14);border-radius:10px;padding:10px 14px;margin-top:8px}
+.item small{opacity:.75}
+.del{background:none;border:none;color:#ffb3b3;cursor:pointer;font-size:16px}
+.bar{height:12px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;margin-top:10px}
+.bar>div{height:100%;background:#ffd166;border-radius:99px;transition:width .4s}
+.goal-line{font-size:13px;opacity:.85;margin-top:6px}
+</style>
+</head>
+<body>
+<h1>🍽️ عداد السعرات</h1>
+<p class="sub">سجّل أكلك النهاردة وشوف قد إيه فاضل من هدفك.</p>
+<div class="card">
+  <div class="row" style="margin-bottom:10px">
+    <label style="align-self:center">هدفك اليومي:</label>
+    <input id="goal" type="number" value="2000" min="500" step="50" style="max-width:120px">
+  </div>
+  <div class="row">
+    <select id="food"></select>
+    <input id="qty" type="number" value="1" min="0.5" step="0.5" style="max-width:90px" title="الكمية">
+    <button id="add">أضِف</button>
+  </div>
+  <div class="ring"><span class="big" id="total">0</span><span>سعرة من <b id="goalTxt">2000</b></span></div>
+  <div class="bar"><div id="barFill" style="width:0%"></div></div>
+  <div class="goal-line" id="remain">فاضلك 2000 سعرة النهاردة 💪</div>
+</div>
+<div class="card" id="list"><b>أكلك النهاردة:</b><div id="empty" style="opacity:.7;margin-top:8px">لسه مضفتش حاجة.</div></div>
+<script>
+const foods=[["رغيف بلدي",80],["طبق كشري",570],["فول بالزيت (طبق)",330],["طعمية (قطعة)",57],["شاورما فراخ",390],["فراخ مشوية (ربع)",220],["أرز أبيض (كوب)",205],["مكرونة بالصلصة",420],["بيضة مسلوقة",78],["جبنة قريش (100جم)",98],["موز",105],["تفاح",95],["برتقال",62],["مانجو (ثمرة)",150],["كنافة (قطعة)",400],["بقلاوة (قطعة)",230],["زبادي",120],["لتر مياه 😄",0],["شاي باللبن",90],["قهوة تركي",10],["عصير برتقال",110],["بيتزا (قطعة)",285],["برجر لحمة",550],["سمك مشوي (100جم)",206]];
+const sel=document.getElementById('food');
+foods.forEach((f,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${f[0]} — ${f[1]} سعرة`;sel.appendChild(o)});
+let log=JSON.parse(localStorage.getItem('kcal-log')||'{}');
+const today=new Date().toISOString().slice(0,10);
+if(log.date!==today)log={date:today,items:[]};
+let goal=+localStorage.getItem('kcal-goal')||2000;
+document.getElementById('goal').value=goal;
+function save(){localStorage.setItem('kcal-log',JSON.stringify(log))}
+function render(){
+ const t=log.items.reduce((a,b)=>a+b.k,0);
+ document.getElementById('total').textContent=t;
+ document.getElementById('goalTxt').textContent=goal;
+ document.getElementById('barFill').style.width=Math.min(100,t/goal*100)+'%';
+ const r=goal-t;
+ document.getElementById('remain').textContent=r>=0?`فاضلك ${r} سعرة النهاردة 💪`:`عدّيت هدفك بـ ${-r} سعرة 😅`;
+ const list=document.getElementById('list');
+ list.querySelectorAll('.item').forEach(e=>e.remove());
+ document.getElementById('empty').style.display=log.items.length?'none':'block';
+ log.items.forEach((it,i)=>{
+  const d=document.createElement('div');d.className='item';
+  d.innerHTML=`<span>${it.name} <small>×${it.q}</small></span><span>${it.k} سعرة <button class="del" data-i="${i}">✕</button></span>`;
+  list.appendChild(d);
+ });
+}
+document.getElementById('add').onclick=()=>{
+ const f=foods[sel.value],q=+document.getElementById('qty').value||1;
+ log.items.push({name:f[0],q,k:Math.round(f[1]*q)});save();render();
+};
+document.getElementById('goal').onchange=e=>{goal=+e.target.value||2000;localStorage.setItem('kcal-goal',goal);render()};
+document.getElementById('list').onclick=e=>{if(e.target.dataset.i!==undefined){log.items.splice(e.target.dataset.i,1);save();render()}};
+render();
+</script>
+</body>
+</html>

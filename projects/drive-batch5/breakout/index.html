@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smash — Brick Breaker</title>
+<meta name="description" content="Smash — Brick Breaker - single-file web app, runs locally in the browser with no build step.">
+<meta name="theme-color" content="#0f172a">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', system-ui, sans-serif; }
+  body { background:#111; color:#eee; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  h1 { font-size:1.8rem; margin-bottom:10px; } h1 span { color:#ff5964; }
+  .hud { display:flex; gap:30px; margin-bottom:12px; color:#888; font-size:.9rem; }
+  .hud b { color:#ffe74c; font-size:1.3rem; margin-left:6px; }
+  canvas { background:#181820; border-radius:12px; border:1px solid #2a2a3a; cursor:none; max-width:94vw; }
+  .hint { margin-top:14px; color:#555; font-size:.8rem; }
+  .overlay { position:fixed; inset:0; background:rgba(10,10,16,.88); display:none; align-items:center; justify-content:center; flex-direction:column; gap:16px; }
+  .overlay .t { font-size:2.2rem; font-weight:800; }
+  .overlay button { background:#ff5964; color:#fff; border:none; padding:14px 38px; border-radius:14px; font-size:1rem; font-weight:800; cursor:pointer; }
+:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<h1>Smash 🧱 <span>Breaker</span></h1>
+<div class="hud"><div>Score<b id="score">0</b></div><div>Lives<b id="lives">3</b></div></div>
+<canvas id="game" width="600" height="440"></canvas>
+<p class="hint">Move with mouse or finger. Break every brick to win.</p>
+<div class="overlay" id="overlay"><div class="t" id="overText"></div><button onclick="init()">Play again</button></div>
+<script>
+const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+const W = 600, H = 440, ROWS = 5, COLS = 9, BW = 58, BH = 22, GAP = 6, TOP = 50, LEFT = 15;
+const ROW_COLORS = ['#ff5964','#ff9f1c','#ffe74c','#6bf178','#35a7ff'];
+let paddleX, ball, bricks, score, lives, dead, running;
+function init(){
+  paddleX = W/2; score = 0; lives = 3; dead = false; running = true;
+  ball = {x:W/2, y:H-90, vx:3.2, vy:-3.6, r:8};
+  bricks = [];
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++)
+    bricks.push({x:LEFT+c*(BW+GAP), y:TOP+r*(BH+GAP), c:r, alive:true});
+  document.getElementById('score').textContent = 0;
+  document.getElementById('lives').textContent = 3;
+  document.getElementById('overlay').style.display = 'none';
+}
+function move(e){
+  const r = cv.getBoundingClientRect();
+  const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+  paddleX = Math.min(Math.max(x, 45), W-45) * (W / r.width);
+}
+cv.addEventListener('mousemove', move);
+cv.addEventListener('touchmove', e => { e.preventDefault(); move(e); }, {passive:false});
+function step(){
+  if(!running) return;
+  ball.x += ball.vx; ball.y += ball.vy;
+  if(ball.x < ball.r || ball.x > W-ball.r) ball.vx *= -1;
+  if(ball.y < ball.r) ball.vy *= -1;
+  if(ball.y > H-30 && Math.abs(ball.x - paddleX) < 50 && ball.vy > 0){
+    ball.vy = -Math.abs(ball.vy) * 1.02;
+    ball.vx += (ball.x - paddleX) / 14;
+  }
+  for(const b of bricks){
+    if(!b.alive) continue;
+    if(ball.x > b.x && ball.x < b.x+BW && ball.y > b.y && ball.y < b.y+BH){
+      b.alive = false; ball.vy *= -1;
+      score += (ROWS-b.c)*10;
+      document.getElementById('score').textContent = score;
+      break;
+    }
+  }
+  if(bricks.every(b=>!b.alive)){ running = false; end('You cleared the wall! 🏆'); }
+  if(ball.y > H+20){
+    lives--;
+    document.getElementById('lives').textContent = lives;
+    if(lives <= 0){ running = false; end(`Game over — score ${score}`); }
+    else ball = {x:W/2, y:H-90, vx:3.2*(Math.random()<.5?-1:1), vy:-3.6, r:8};
+  }
+}
+function end(t){ document.getElementById('overText').textContent = t; document.getElementById('overlay').style.display = 'flex'; }
+function draw(){
+  ctx.fillStyle = '#181820'; ctx.fillRect(0,0,W,H);
+  bricks.forEach(b => {
+    if(!b.alive) return;
+    ctx.fillStyle = ROW_COLORS[b.c];
+    ctx.beginPath(); ctx.roundRect(b.x, b.y, BW, BH, 6); ctx.fill();
+  });
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.roundRect(paddleX-45, H-22, 90, 12, 6); ctx.fill();
+  ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, 7); ctx.fillStyle = '#ffe74c'; ctx.fill();
+}
+function loop(){ step(); draw(); requestAnimationFrame(loop); }
+init(); loop();
+</script>
+</body>
+</html>

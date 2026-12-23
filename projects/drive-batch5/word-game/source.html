@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لعبة الكلمات</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{min-height:100vh;background:linear-gradient(135deg,#232526,#414345);color:#eee;display:flex;flex-direction:column;align-items:center;padding:24px}
+h1{margin-bottom:4px}
+.sub{opacity:.7;font-size:13px;margin-bottom:16px}
+.letters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.ltr{width:56px;height:56px;border-radius:12px;border:none;background:#ffd166;color:#232526;font-size:24px;font-weight:800;cursor:pointer;box-shadow:0 4px 0 #b8860b;transition:.1s}
+.ltr:active{transform:translateY(3px);box-shadow:none}
+.ltr.used{opacity:.3;pointer-events:none}
+.current{min-height:52px;font-size:26px;font-weight:800;letter-spacing:2px;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 20px;min-width:220px;text-align:center;margin-bottom:10px}
+.row{display:flex;gap:8px}
+.row button{padding:10px 18px;border-radius:10px;border:none;font-size:15px;cursor:pointer;font-family:inherit}
+.submit{background:#4caf7d;color:#fff;font-weight:700}
+.clear{background:rgba(255,255,255,.15);color:#eee}
+.stats{display:flex;gap:16px;margin-top:16px;font-size:15px}
+.stats b{color:#ffd166}
+#msg{min-height:22px;margin-top:8px;font-weight:700}
+.found{margin-top:14px;background:rgba(255,255,255,.08);border-radius:14px;padding:14px 18px;width:min(440px,94vw)}
+.found span{display:inline-block;background:rgba(255,209,102,.2);border:1px solid #ffd166;border-radius:8px;padding:4px 10px;margin:3px;font-size:14px}
+</style>
+</head>
+<body>
+<h1>🔤 لعبة الكلمات</h1>
+<p class="sub">كوّن كلمات عربية صح من الحروف اللي قدامك. كل كلمة جديدة بنقاط!</p>
+<div class="stats">النقاط: <b id="score">0</b> · الكلمات: <b id="count">0</b> · <button id="newBtn" class="clear" style="padding:4px 12px;border-radius:8px;border:none;background:rgba(255,255,255,.15);color:#eee;cursor:pointer;font-family:inherit">حروف جديدة</button></div>
+<div class="current" id="cur">…</div>
+<div class="letters" id="letters"></div>
+<div class="row">
+  <button class="submit" id="ok">سجّل الكلمة</button>
+  <button class="clear" id="clr">امسح</button>
+</div>
+<div id="msg"></div>
+<div class="found"><b>كلماتك:</b> <span id="none">لسه مفيش.</span><div id="foundList"></div></div>
+<script>
+const dict=new Set(['باب','بيت','تين','توت','تمر','جمل','جبل','حبل','حوت','خبز','خروف','دار','دب','ديك','ذئب','رمل','رمان','زيت','زيتون','سيف','سمك','شمس','شجرة','صقر','ضباب','طير','طائرة','ظل','عسل','عنب','غابة','غيم','فيل','فلفل','قلم','قمر','قهوة','كتاب','كلب','كنز','ليمون','لؤلؤ','مطر','مفتاح','ملح','نهر','نجم','نحل','هدهد','ورد','يد','بحر','جزر','دلو','رأس','سحاب','عصفور','فار','قصر','كرسي','لوح','ميزان','نور','هلال','وتر','أرنب','بط','تاج','ثعلب','جسر','حصان','خاتم','دراجة','ذهب','روز','زجاج','سرير','شباك','صندوق','طماطم','عجلة','غزال','فراولة','قمر','كوب','ليل','مسجد','ناقة','هاتف','ولد','ياسمين','بستان','تراب','ثلج','جميز','حطب','خريف','دفتر','ريش','سوق','شاي','ضفدع','طبل','عنبر','غراب','فحم','قرش','كعك','لبن','موز','نسر','هواء','وز','يقطين','أم','أب','إبريق','برج','تفاح','جورب','حرير','خزان','دجاج','رغيف','زهر','سلم','شراع','صاروخ','طبق','علق','غطاء','فنجان','قرد','كرز','لوز','مدرسة','نخلة','هدية','وسادة','برتقال','عنب','تمر','مشمش','جوافة','رمان','خوخ','كمثرى','بطيخ','شمام','فراولة','تين','عنب']);
+const letterPool='بتثجحخدذرزسشصضطظعغفقكلمنهوياء'.split('');
+let letters=[],cur=[],score=0,found=new Set();
+function pick(){
+ letters=[];
+ const base=[];
+ for(let i=0;i<7;i++)base.push(letterPool[Math.floor(Math.random()*letterPool.length)]);
+ letters=base;cur=[];found=new Set();score=0;
+ document.getElementById('score').textContent=0;
+ document.getElementById('count').textContent=0;
+ document.getElementById('foundList').innerHTML='';
+ document.getElementById('none').style.display='inline';
+ document.getElementById('msg').textContent='';
+ render();
+}
+function render(){
+ const box=document.getElementById('letters');box.innerHTML='';
+ letters.forEach((l,i)=>{
+  const b=document.createElement('button');b.className='ltr'+(cur.includes(i)?' used':'');
+  b.textContent=l;b.onclick=()=>{cur.push(i);render()};
+  box.appendChild(b);
+ });
+ document.getElementById('cur').textContent=cur.length?cur.map(i=>letters[i]).join(''):'…';
+}
+document.getElementById('clr').onclick=()=>{cur=[];render()};
+document.getElementById('newBtn').onclick=pick;
+document.getElementById('ok').onclick=()=>{
+ const w=cur.map(i=>letters[i]).join(''),msg=document.getElementById('msg');
+ if(!w)return;
+ if(found.has(w)){msg.textContent='دي متسجّلة قبل كده 😅';msg.style.color='#f2a154'}
+ else if(w.length<2){msg.textContent='لازم حرفين على الأقل';msg.style.color='#f2a154'}
+ else if(dict.has(w)){
+  found.add(w);const pts=w.length*10;score+=pts;
+  document.getElementById('score').textContent=score;
+  document.getElementById('count').textContent=found.size;
+  document.getElementById('none').style.display='none';
+  const s=document.createElement('span');s.textContent=w;document.getElementById('foundList').appendChild(s);
+  msg.textContent=`كلمة صح! +${pts} نقطة 🎉`;msg.style.color='#4caf7d';
+ }else{msg.textContent='مش موجودة في القاموس، جرّب تاني';msg.style.color='#e06c75'}
+ cur=[];render();
+};
+pick();
+</script>
+</body>
+</html>

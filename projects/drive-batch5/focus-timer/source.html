@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pomodoro Focus Rooms</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{min-height:100vh;background:#f5f0e8;color:#3d3a34;display:flex;flex-direction:column;align-items:center;padding:24px;transition:background .8s}
+body.focus{background:#2b3a2e;color:#eaf2e4}
+body.rest{background:#3a3f5c;color:#e8e9f2}
+h1{margin-bottom:4px}
+.sub{opacity:.65;font-size:13px;margin-bottom:16px}
+.clock{font-size:88px;font-weight:800;font-variant-numeric:tabular-nums;margin:10px 0}
+.ring{position:relative;width:230px;height:230px;display:flex;align-items:center;justify-content:center}
+svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.track{fill:none;stroke:rgba(0,0,0,.12);stroke-width:10}
+.prog{fill:none;stroke:#e2725b;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+.row{display:flex;gap:10px;margin-top:18px}
+button{padding:12px 26px;border-radius:99px;border:none;font-size:16px;cursor:pointer;font-family:inherit;font-weight:700}
+#toggle{background:#e2725b;color:#fff}
+.ghost{background:rgba(0,0,0,.12);color:inherit}
+.phase{font-size:18px;font-weight:700;letter-spacing:1px}
+.done{margin-top:14px;opacity:.75;font-size:14px}
+.settings{display:flex;gap:14px;margin-top:16px;font-size:14px;align-items:center}
+input{width:60px;padding:6px 8px;border-radius:8px;border:1px solid rgba(0,0,0,.2);font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+<h1>🍅 Focus Timer</h1>
+<div class="sub">Work in sprints, rest in between. Simple and honest.</div>
+<div class="phase" id="phase">FOCUS</div>
+<div class="ring">
+<svg viewBox="0 0 230 230"><circle class="track" cx="115" cy="115" r="104"/><circle class="prog" id="prog" cx="115" cy="115" r="104"/></svg>
+<div class="clock" id="clock">25:00</div>
+</div>
+<div class="row">
+<button id="toggle">Start</button>
+<button class="ghost" id="skip">Skip</button>
+</div>
+<div class="done" id="done">0 sessions done today</div>
+<div class="settings">Focus <input id="fmin" type="number" value="25" min="1"> min · Break <input id="bmin" type="number" value="5" min="1"> min</div>
+<script>
+const C=2*Math.PI*104,prog=document.getElementById('prog');
+prog.style.strokeDasharray=C;
+let mode='focus',remain=25*60,total=25*60,running=false,tick=null;
+let sessions=+(localStorage.getItem('focus-count')||0);
+document.getElementById('done').textContent=`${sessions} sessions done today`;
+function fmt(s){return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+function render(){
+ document.getElementById('clock').textContent=fmt(remain);
+ prog.style.strokeDashoffset=C*(1-remain/total);
+ document.getElementById('phase').textContent=mode==='focus'?'FOCUS':'BREAK';
+ document.body.className=mode==='focus'?'focus':'rest';
+}
+function apply(){
+ total=(mode==='focus'?+document.getElementById('fmin').value:+document.getElementById('bmin').value)*60;
+ remain=total;render();
+}
+document.getElementById('fmin').onchange=apply;
+document.getElementById('bmin').onchange=apply;
+document.getElementById('toggle').onclick=()=>{
+ running=!running;
+ document.getElementById('toggle').textContent=running?'Pause':'Start';
+ if(running)tick=setInterval(()=>{
+  remain--;
+  if(remain<=0){
+   if(mode==='focus'){sessions++;localStorage.setItem('focus-count',sessions);
+    document.getElementById('done').textContent=`${sessions} sessions done today`;mode='rest'}
+   else mode='focus';
+   apply();
+  }
+  render();
+ },1000);
+ else clearInterval(tick);
+};
+document.getElementById('skip').onclick=()=>{mode=mode==='focus'?'rest':'focus';apply()};
+apply();
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مواقيت الصلاة</title>
+<meta name="description" content="مواقيت الصلاة - single-file web app, runs locally in the browser with no build step.">
+<meta name="theme-color" content="#0f172a">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{min-height:100vh;background:linear-gradient(160deg,#0f2027,#203a43,#2c5364);color:#eef;display:flex;flex-direction:column;align-items:center;padding:24px}
+h1{margin-bottom:4px}
+.sub{opacity:.7;font-size:13px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:min(720px,94vw)}
+.p{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:18px;text-align:center;transition:.3s}
+.p b{display:block;font-size:17px;margin-bottom:8px;opacity:.85}
+.p .t{font-size:26px;font-weight:800;color:#ffd166}
+.p.next{background:rgba(255,209,102,.15);border-color:#ffd166;box-shadow:0 0 30px rgba(255,209,102,.2)}
+.nextBox{margin:16px 0;text-align:center;background:rgba(255,255,255,.1);border-radius:16px;padding:16px 28px;border:1px solid rgba(255,255,255,.15)}
+.nextBox .n{font-size:22px;font-weight:800;color:#ffd166}
+.nextBox .cd{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:embed}
+.hijri{margin-top:14px;opacity:.8;font-size:14px}
+:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<h1>🕌 مواقيت الصلاة</h1>
+<p class="sub">حساب تقريبي (طريقة رابطة العالم الإسلامي) على حسب موقعك أو القاهرة.</p>
+<div class="nextBox">
+  <div>الصلاة الجاية</div>
+  <div class="n" id="nextName">—</div>
+  <div class="cd" id="countdown">--:--:--</div>
+</div>
+<div class="grid" id="grid"></div>
+<div class="hijri" id="dateLine"></div>
+<script>
+const names=[['fajr','الفجر'],['sunrise','الشروق'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
+function toRad(d){return d*Math.PI/180}
+function toDeg(r){return r*180/Math.PI}
+function julian(y,m,d){return 367*y-Math.floor(7*(y+Math.floor((m+9)/12))/4)+Math.floor(275*m/9)+d+1721013.5}
+function sunPos(jd){
+ const D=jd-2451545.0,g=357.529+0.98560028*D,q=280.459+0.98564736*D,L=q+1.915*Math.sin(toRad(g))+0.020*Math.sin(toRad(2*g));
+ const e=23.439-0.00000036*D,RA=toDeg(Math.atan2(Math.cos(toRad(e))*Math.sin(toRad(L)),Math.cos(toRad(L))))/15;
+ return{decl:toDeg(Math.asin(Math.sin(toRad(e))*Math.sin(toRad(L)))),eqt:q/15-((RA%24+24)%24)};
+}
+function compute(lat,lng,date){
+ const jd=julian(date.getFullYear(),date.getMonth()+1,date.getDate())+0.5-lng/360;
+ const{decl,eqt}=sunPos(jd);
+ const noon=12-eqt;
+ const angleT=(a)=>{const c=(-Math.sin(toRad(a))-Math.sin(toRad(decl))*Math.sin(toRad(lat)))/(Math.cos(toRad(decl))*Math.cos(toRad(lat)));return c>=-1&&c<=1?toDeg(Math.acos(c))/15:null};
+ const asrF=()=>{const c=(-Math.tan(toRad(lat-decl))===0?0:1/(1+Math.abs(Math.tan(toRad(lat-decl)))));const h=toDeg(Math.atan(c));const cc=(-Math.sin(toRad(90-h))-Math.sin(toRad(decl))*Math.sin(toRad(lat)))/(Math.cos(toRad(decl))*Math.cos(toRad(lat)));return cc>=-1&&cc<=1?toDeg(Math.acos(cc))/15:3};
+ const fT=angleT(18)??1.5,mT=angleT(0.833)??1.1,iT=angleT(17)??1.5;
+ const wrap=h=>(h%24+24)%24;
+ return{fajr:wrap(noon-fT),sunrise:wrap(noon-mT),dhuhr:wrap(noon+2/60),asr:wrap(noon+asrF()),maghrib:wrap(noon+mT),isha:wrap(noon+iT)};
+}
+let lat=30.0444,lng=31.2357,tz=2;
+if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{lat=p.coords.latitude;lng=p.coords.longitude;tz=-new Date().getTimezoneOffset()/60;renderAll()},()=>{});
+function fmt(h){h=(h%24+24)%24;const hh=Math.floor(h),mm=Math.floor((h-hh)*60);return `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`}
+function renderAll(){
+ const now=new Date();
+ const t=compute(lat,lng,now);
+ const grid=document.getElementById('grid');grid.innerHTML='';
+ const nowH=now.getHours()+now.getMinutes()/60+now.getSeconds()/3600;
+ let next=null;
+ for(const[k]of names){if(t[k]>nowH){next=k;break}}
+ if(!next)next='fajr';
+ names.forEach(([k,label])=>{
+  const d=document.createElement('div');d.className='p'+(k===next?' next':'');
+  d.innerHTML=`<b>${label}</b><div class="t">${fmt(t[k])}</div>`;grid.appendChild(d);
+ });
+ document.getElementById('nextName').textContent=names.find(n=>n[0]===next)[1];
+ let target=t[next];
+ if(next==='fajr'&&target<=nowH){const tm=new Date(now);tm.setDate(tm.getDate()+1);target=compute(lat,lng,tm).fajr+24}
+ let diff=Math.max(0,(target-nowH)*3600);
+ const H=Math.floor(diff/3600),M=Math.floor(diff/60)%60,S=Math.floor(diff)%60;
+ document.getElementById('countdown').textContent=`${String(H).padStart(2,'0')}:${String(M).padStart(2,'0')}:${String(S).padStart(2,'0')}`;
+ document.getElementById('dateLine').textContent=now.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+renderAll();setInterval(renderAll,1000);
+</script>
+</body>
+</html>

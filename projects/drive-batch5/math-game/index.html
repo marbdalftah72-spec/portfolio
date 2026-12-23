@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحدي الحسبة</title>
+<meta name="description" content="تحدي الحسبة - single-file web app, runs locally in the browser with no build step.">
+<meta name="theme-color" content="#0f172a">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{min-height:100vh;background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);color:#fff;display:flex;flex-direction:column;align-items:center;padding:24px}
+h1{margin-bottom:4px}
+.sub{opacity:.75;font-size:13px;margin-bottom:14px}
+.stats{display:flex;gap:18px;font-size:15px;margin-bottom:14px}
+.stats b{color:#ffd166}
+.q{font-size:52px;font-weight:800;margin:16px 0;letter-spacing:2px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(400px,94vw)}
+.opts button{padding:20px;border-radius:14px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:26px;font-weight:800;cursor:pointer;transition:.15s}
+.opts button:hover{border-color:#ffd166}
+.opts button.right{background:#27ae60;border-color:#27ae60}
+.opts button.wrong{background:#c0392b;border-color:#c0392b}
+#bar{height:8px;width:min(400px,94vw);background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;margin-top:18px}
+#barFill{height:100%;background:#ffd166;width:100%}
+.start{text-align:center;margin-top:20px}
+.start button{padding:14px 34px;border-radius:99px;border:none;background:#ffd166;color:#302b63;font-size:18px;font-weight:800;cursor:pointer}
+:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<h1>🧮 تحدي الحسبة</h1>
+<p class="sub">جاوب على أكبر عدد مسائل قبل ما الوقت يخلص!</p>
+<div class="stats">النقاط: <b id="score">0</b> · السلسلة: <b id="streak">0</b> · أفضل نتيجة: <b id="best">0</b></div>
+<div id="bar"><div id="barFill"></div></div>
+<div class="start" id="startBox">
+  <p style="margin:16px 0">٦٠ ثانية · مسائل جمع وطرح وضرب · الإجابة الغلط بتنقص ٥ ثواني 😬</p>
+  <button id="startBtn">ابدأ التحدي</button>
+</div>
+<div id="gameBox" style="display:none;text-align:center;width:100%;display:none;flex-direction:column;align-items:center">
+  <div class="q" id="q">—</div>
+  <div class="opts" id="opts"></div>
+</div>
+<script>
+let score=0,streak=0,time=60,playing=false,timer=null,ans=0;
+const best=+(localStorage.getItem('math-best')||0);
+document.getElementById('best').textContent=best;
+function newQ(){
+ const ops=['+','−','×'];const op=ops[Math.floor(Math.random()*3)];
+ let a,b;
+ if(op==='×'){a=2+Math.floor(Math.random()*12);b=2+Math.floor(Math.random()*9)}
+ else{a=5+Math.floor(Math.random()*45);b=5+Math.floor(Math.random()*45);if(op==='−'&&b>a)[a,b]=[b,a]}
+ ans=op==='+'?a+b:op==='−'?a-b:a*b;
+ document.getElementById('q').textContent=`${a} ${op} ${b} = ؟`;
+ const opts=new Set([ans]);
+ while(opts.size<4)opts.add(ans+Math.floor(Math.random()*21)-10);
+ const arr=[...opts].sort(()=>Math.random()-.5);
+ const box=document.getElementById('opts');box.innerHTML='';
+ arr.forEach(v=>{
+  const b=document.createElement('button');b.textContent=v;
+  b.onclick=()=>{
+   if(!playing)return;
+   if(v===ans){b.classList.add('right');score+=10+Math.min(streak,10);streak++}
+   else{b.classList.add('wrong');time=Math.max(0,time-5);streak=0}
+   document.getElementById('score').textContent=score;
+   document.getElementById('streak').textContent=streak;
+   setTimeout(newQ,250);
+  };
+  box.appendChild(b);
+ });
+}
+document.getElementById('startBtn').onclick=()=>{
+ document.getElementById('startBox').style.display='none';
+ document.getElementById('gameBox').style.display='flex';
+ score=0;streak=0;time=60;playing=true;
+ document.getElementById('score').textContent=0;
+ document.getElementById('streak').textContent=0;
+ newQ();
+ timer=setInterval(()=>{
+  time-=0.1;
+  document.getElementById('barFill').style.width=(time/60*100)+'%';
+  if(time<=0){
+   clearInterval(timer);playing=false;
+   const bb=Math.max(best,score);localStorage.setItem('math-best',bb);
+   document.getElementById('best').textContent=bb;
+   document.getElementById('gameBox').style.display='none';
+   document.getElementById('startBox').style.display='block';
+   document.getElementById('startBox').querySelector('p').textContent=`خلصت! جبت ${score} نقطة ${score>best?'— رقم قياسي جديد 🏆':''}`;
+   document.getElementById('startBtn').textContent='العب تاني';
+   document.getElementById('barFill').style.width='100%';
+  }
+ },100);
+};
+</script>
+</body>
+</html>
