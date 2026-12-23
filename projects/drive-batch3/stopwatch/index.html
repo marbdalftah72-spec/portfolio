@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A dependency-free browser stopwatch with start, pause, lap, and reset controls.">
+<title>Tick — Stopwatch & Laps</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', system-ui, sans-serif; }
+  body { background:#f6f4ef; color:#22201c; min-height:100vh; display:flex; justify-content:center; }
+  .wrap { max-width:480px; width:100%; padding:52px 24px; text-align:center; }
+  h1 { font-size:1.7rem; margin-bottom:30px; } h1 span { color:#d36135; }
+  .face { background:#22201c; color:#f6f4ef; border-radius:50%; width:280px; height:280px; margin:0 auto 30px; display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow:0 20px 50px rgba(34,32,28,.25); border:8px solid #d36135; }
+  .time { font-size:3rem; font-variant-numeric:tabular-nums; font-weight:200; letter-spacing:1px; }
+  .ms { font-size:1.2rem; color:#d36135; font-variant-numeric:tabular-nums; }
+  .btns { display:flex; gap:12px; justify-content:center; margin-bottom:28px; }
+  .btns button { border:none; padding:14px 30px; border-radius:14px; font-size:1rem; font-weight:700; cursor:pointer; }
+  #main { background:#d36135; color:#fff; min-width:120px; }
+  #lap { background:#22201c; color:#fff; }
+  #reset { background:#e4dfd2; color:#22201c; }
+  .laps { text-align:right; max-width:320px; margin:0 auto; }
+  .lap-row { display:flex; justify-content:space-between; padding:11px 16px; background:#fff; border-radius:12px; margin-bottom:8px; font-variant-numeric:tabular-nums; box-shadow:0 2px 8px rgba(34,32,28,.06); font-size:.92rem; }
+  .lap-row .n { color:#a39a86; }
+  .lap-row.best { border-right:4px solid #6a994e; }
+  .lap-row.worst { border-right:4px solid #bc4749; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tick ⏱ <span>Stopwatch</span></h1>
+  <div class="face"><div class="time" id="time">00:00</div><div class="ms" id="ms">.00</div></div>
+  <div class="btns">
+    <button id="main">Start</button>
+    <button id="lap">Lap</button>
+    <button id="reset">Reset</button>
+  </div>
+  <div class="laps" id="laps"></div>
+</div>
+<script>
+let t0 = 0, acc = 0, running = false, laps = [], raf;
+function fmt(ms){
+  const m = Math.floor(ms/60000), s = Math.floor(ms/1000)%60, cs = Math.floor(ms/10)%100;
+  return {main: String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'), cs: '.'+String(cs).padStart(2,'0')};
+}
+function total(){ return acc + (running ? Date.now()-t0 : 0); }
+function draw(){
+  const f = fmt(total());
+  document.getElementById('time').textContent = f.main;
+  document.getElementById('ms').textContent = f.cs;
+  if(running) raf = requestAnimationFrame(draw);
+}
+function drawLaps(){
+  const el = document.getElementById('laps');
+  const diffs = laps.map((l,i)=>l-(laps[i-1]||0));
+  const best = Math.min(...diffs), worst = Math.max(...diffs);
+  el.innerHTML = laps.map((l,i)=>{
+    const d = diffs[i], f = fmt(d), f2 = fmt(l);
+    let cls = 'lap-row';
+    if(laps.length > 2){ if(d===best) cls += ' best'; if(d===worst) cls += ' worst'; }
+    return `<div class="${cls}"><span class="n">Lap ${i+1}</span><span>+${f.main}${f.cs}</span><span>${f2.main}${f2.cs}</span></div>`;
+  }).reverse().join('');
+}
+document.getElementById('main').onclick = function(){
+  if(running){ acc += Date.now()-t0; running = false; this.textContent = 'Resume'; }
+  else { t0 = Date.now(); running = true; this.textContent = 'Pause'; raf = requestAnimationFrame(draw); }
+};
+document.getElementById('lap').onclick = () => { if(total()>0){ laps.push(total()); drawLaps(); } };
+document.getElementById('reset').onclick = () => {
+  running = false; acc = 0; laps = []; cancelAnimationFrame(raf);
+  document.getElementById('main').textContent = 'Start';
+  draw(); drawLaps();
+};
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A dependency-free canvas drawing pad with colors, brush size, eraser, undo, clear, and PNG export.">
+<title>Doodle — Drawing Pad</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', system-ui, sans-serif; }
+  body { background:#2b2d42; color:#edf2f4; height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+  .toolbar { display:flex; gap:14px; align-items:center; padding:14px 20px; background:#1e1f30; flex-wrap:wrap; }
+  h1 { font-size:1.15rem; margin-right:8px; } h1 span { color:#ef8354; }
+  .colors { display:flex; gap:7px; }
+  .c { width:26px; height:26px; border-radius:50%; cursor:pointer; border:2px solid transparent; }
+  .c.sel { border-color:#fff; transform:scale(1.15); }
+  input[type=color] { width:30px; height:30px; border:none; background:none; cursor:pointer; padding:0; }
+  input[type=range] { accent-color:#ef8354; }
+  .tb { background:#2b2d42; color:#edf2f4; border:1px solid #4a4c6d; padding:8px 16px; border-radius:10px; cursor:pointer; font-size:.85rem; }
+  .tb.on { background:#ef8354; color:#2b2d42; border-color:#ef8354; }
+  .canvas-wrap { flex:1; position:relative; }
+  canvas { position:absolute; inset:0; background:#fff; cursor:crosshair; touch-action:none; }
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <h1>Doodle 🎨 <span>Pad</span></h1>
+  <div class="colors" id="colors"></div>
+  <input type="color" id="custom" value="#ef8354">
+  <label style="font-size:.8rem;color:#8d99ae;">Size <input type="range" id="size" min="1" max="60" value="6"></label>
+  <button class="tb" id="eraser">Eraser</button>
+  <button class="tb" id="undo">Undo</button>
+  <button class="tb" id="clear">Clear</button>
+  <button class="tb" id="save">Save PNG</button>
+</div>
+<div class="canvas-wrap"><canvas id="cv"></canvas></div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const PALETTE = ['#222222','#e63946','#f4a261','#e9c46a','#2a9d8f','#457b9d','#8338ec','#ff70a6'];
+let color = PALETTE[0], size = 6, erase = false, drawing = false, last = null, strokes = [];
+function resize(){
+  const img = strokes.length ? cv.toDataURL() : null;
+  cv.width = cv.parentElement.clientWidth; cv.height = cv.parentElement.clientHeight;
+  if(img){ const im = new Image(); im.onload = ()=>ctx.drawImage(im,0,0); im.src = img; }
+  else { ctx.fillStyle = '#fff'; ctx.fillRect(0,0,cv.width,cv.height); }
+}
+addEventListener('resize', resize); resize();
+const cEl = document.getElementById('colors');
+PALETTE.forEach((c,i) => {
+  const d = document.createElement('div');
+  d.className = 'c' + (i===0?' sel':''); d.style.background = c;
+  d.onclick = () => { color = c; erase = false; document.getElementById('eraser').classList.remove('on'); document.querySelectorAll('.c').forEach(x=>x.classList.remove('sel')); d.classList.add('sel'); };
+  cEl.appendChild(d);
+});
+document.getElementById('custom').oninput = e => { color = e.target.value; erase = false; document.getElementById('eraser').classList.remove('on'); document.querySelectorAll('.c').forEach(x=>x.classList.remove('sel')); };
+document.getElementById('size').oninput = e => size = +e.target.value;
+document.getElementById('eraser').onclick = function(){ erase = !erase; this.classList.toggle('on', erase); };
+document.getElementById('undo').onclick = () => {
+  strokes.pop();
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+  strokes.forEach(s => { ctx.strokeStyle = s.color; ctx.lineWidth = s.size; ctx.lineCap='round'; ctx.beginPath(); s.pts.forEach((p,i)=> i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.stroke(); });
+};
+document.getElementById('clear').onclick = () => { strokes = []; ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height); };
+document.getElementById('save').onclick = () => {
+  const a = document.createElement('a');
+  a.download = 'doodle.png'; a.href = cv.toDataURL(); a.click();
+};
+function pos(e){ const r = cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; }
+cv.addEventListener('pointerdown', e => {
+  drawing = true; cv.setPointerCapture(e.pointerId);
+  const cur = {color: erase ? '#ffffff' : color, size: erase ? size*4 : size, pts: [pos(e)]};
+  strokes.push(cur);
+  ctx.strokeStyle = cur.color; ctx.lineWidth = cur.size; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(...cur.pts[0]);
+});
+cv.addEventListener('pointermove', e => {
+  if(!drawing) return;
+  const p = pos(e); strokes[strokes.length-1].pts.push(p);
+  ctx.lineTo(...p); ctx.stroke();
+});
+addEventListener('pointerup', () => drawing = false);
+</script>
+</body>
+</html>

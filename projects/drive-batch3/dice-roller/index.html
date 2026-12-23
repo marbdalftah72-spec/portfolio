@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A dependency-free two-dice roller with animated faces, totals, and recent-roll history.">
+<title>Roll — 3D Dice Roller</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', system-ui, sans-serif; }
+  body { background:radial-gradient(circle at 50% 30%, #1a3a2a, #0b1f14); min-height:100vh; color:#eafff3; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  h1 { font-size:1.9rem; margin-bottom:8px; } h1 span { color:#ffd166; }
+  .sub { color:#7aa88c; margin-bottom:36px; }
+  .dice-row { display:flex; gap:30px; margin-bottom:30px; }
+  .die { width:110px; height:110px; background:#fff; border-radius:22px; display:grid; grid-template:repeat(3,1fr)/repeat(3,1fr); padding:16px; box-shadow:0 12px 30px rgba(0,0,0,.4), inset 0 -4px 10px rgba(0,0,0,.12); }
+  .die.rolling { animation:shake .5s infinite; }
+  @keyframes shake { 0%{transform:rotate(-8deg) translateY(0);} 25%{transform:rotate(6deg) translateY(-8px);} 50%{transform:rotate(-5deg) translateY(0);} 75%{transform:rotate(7deg) translateY(-6px);} 100%{transform:rotate(-8deg);} }
+  .pip { width:16px; height:16px; background:#1a1a2e; border-radius:50%; place-self:center; opacity:0; }
+  .pip.on { opacity:1; }
+  .total { font-size:1.3rem; margin-bottom:26px; min-height:30px; }
+  .total b { color:#ffd166; font-size:1.8rem; }
+  .roll { background:#ffd166; color:#0b1f14; border:none; padding:16px 52px; border-radius:16px; font-size:1.15rem; font-weight:800; cursor:pointer; box-shadow:0 10px 30px rgba(255,209,102,.3); }
+  .roll:hover { transform:translateY(-2px); }
+  .roll:disabled { opacity:.5; transform:none; cursor:default; }
+  .history { margin-top:26px; color:#7aa88c; font-size:.85rem; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; max-width:400px; }
+  .history span { background:rgba(255,255,255,.08); padding:4px 12px; border-radius:10px; }
+</style>
+</head>
+<body>
+<h1>Roll 🎲 <span>The Dice</span></h1>
+<p class="sub">Two dice, one tap. For board games and hard decisions.</p>
+<div class="dice-row"><div class="die" id="d1"></div><div class="die" id="d2"></div></div>
+<div class="total" id="total">Tap roll to start</div>
+<button class="roll" id="roll">ROLL</button>
+<div class="history" id="hist"></div>
+<script>
+const MAP = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function setDie(el, v){
+  el.innerHTML = Array.from({length:9},(_,i)=>`<div class="pip ${MAP[v].includes(i)?'on':''}"></div>`).join('');
+}
+setDie(document.getElementById('d1'), 6); setDie(document.getElementById('d2'), 6);
+let busy = false;
+document.getElementById('roll').onclick = () => {
+  if(busy) return; busy = true;
+  const b = document.getElementById('roll'); b.disabled = true;
+  const d1 = document.getElementById('d1'), d2 = document.getElementById('d2');
+  d1.classList.add('rolling'); d2.classList.add('rolling');
+  const iv = setInterval(()=>{ setDie(d1, 1+Math.floor(Math.random()*6)); setDie(d2, 1+Math.floor(Math.random()*6)); }, 90);
+  setTimeout(()=>{
+    clearInterval(iv);
+    d1.classList.remove('rolling'); d2.classList.remove('rolling');
+    const a = 1+Math.floor(Math.random()*6), c = 1+Math.floor(Math.random()*6);
+    setDie(d1,a); setDie(d2,c);
+    document.getElementById('total').innerHTML = a===c ? `Doubles! <b>${a} + ${c} = ${a+c}</b> 🎯` : `Total: <b>${a+c}</b>`;
+    const h = document.getElementById('hist');
+    h.innerHTML = `<span>${a+c}</span>` + h.innerHTML;
+    while(h.children.length > 10) h.removeChild(h.lastChild);
+    busy = false; b.disabled = false;
+  }, 900);
+};
+</script>
+</body>
+</html>

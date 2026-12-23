@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="لعبة حجرة ورقة مقص عربية تعمل بالكامل في المتصفح ضد الكمبيوتر، مع تتبع النتيجة وإعادة تصفيرها.">
+<title>حجرة ورقة مقص — ضد الكمبيوتر</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
+  body { background:linear-gradient(160deg,#134e5e,#71b280); min-height:100vh; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; }
+  h1 { font-size:1.9rem; margin-bottom:6px; }
+  .sub { color:rgba(255,255,255,.75); margin-bottom:28px; }
+  .score { display:flex; gap:26px; margin-bottom:30px; background:rgba(0,0,0,.25); padding:14px 30px; border-radius:16px; font-size:.9rem; }
+  .score div { text-align:center; }
+  .score b { display:block; font-size:1.6rem; font-variant-numeric:tabular-nums; }
+  .arena { display:flex; gap:40px; align-items:center; margin-bottom:12px; min-height:110px; }
+  .hand { font-size:4.4rem; width:110px; text-align:center; transition:.2s; }
+  .vs { font-size:1.4rem; opacity:.6; font-weight:800; }
+  .msg { font-size:1.25rem; font-weight:800; min-height:34px; margin-bottom:26px; }
+  .choices { display:flex; gap:16px; }
+  .choices button { font-size:2.6rem; background:rgba(255,255,255,.14); border:2px solid rgba(255,255,255,.3); width:96px; height:96px; border-radius:24px; cursor:pointer; transition:.15s; }
+  .choices button:hover { background:rgba(255,255,255,.28); transform:translateY(-4px); }
+  .reset { margin-top:26px; background:transparent; color:#fff; border:1px solid rgba(255,255,255,.5); padding:9px 24px; border-radius:12px; cursor:pointer; }
+</style>
+</head>
+<body>
+<h1>حجرة ورقة مقص ✊✋✌️</h1>
+<p class="sub">العب ضد الكمبيوتر — أول ما توصل للـ ١٠ تبقى البطل.</p>
+<div class="score">
+  <div><b id="you">0</b>إنت</div>
+  <div><b id="draw">0</b>تعادل</div>
+  <div><b id="cpu">0</b>الكمبيوتر</div>
+</div>
+<div class="arena">
+  <div class="hand" id="hYou">❓</div>
+  <div class="vs">VS</div>
+  <div class="hand" id="hCpu">❓</div>
+</div>
+<div class="msg" id="msg">اختار حركتك</div>
+<div class="choices">
+  <button onclick="play(0)">✊</button>
+  <button onclick="play(1)">✋</button>
+  <button onclick="play(2)">✌️</button>
+</div>
+<button class="reset" onclick="reset()">صفّر النتيجة</button>
+<script>
+const HANDS = ['✊','✋','✌️'], NAMES = ['حجرة','ورقة','مقص'];
+let you=0, cpu=0, draw=0, busy=false;
+function play(p){
+  if(busy) return; busy = true;
+  const hYou = document.getElementById('hYou'), hCpu = document.getElementById('hCpu');
+  let shakes = 0;
+  const iv = setInterval(()=>{
+    hYou.textContent = '✊'; hCpu.textContent = '✊';
+    hYou.style.transform = hCpu.style.transform = shakes%2 ? 'translateY(-14px)' : 'translateY(0)';
+    if(++shakes > 5){
+      clearInterval(iv);
+      hYou.style.transform = hCpu.style.transform = '';
+      const c = Math.floor(Math.random()*3);
+      hYou.textContent = HANDS[p]; hCpu.textContent = HANDS[c];
+      const msg = document.getElementById('msg');
+      if(p === c){ draw++; msg.textContent = `تعادل — الاتنين ${NAMES[p]}`; }
+      else if((p+1)%3 === c){ cpu++; msg.textContent = `خسرت 😅 ${NAMES[c]} بيكسب ${NAMES[p]}`; }
+      else { you++; msg.textContent = `كسبت! 🎉 ${NAMES[p]} بيكسب ${NAMES[c]}`; }
+      document.getElementById('you').textContent = you;
+      document.getElementById('cpu').textContent = cpu;
+      document.getElementById('draw').textContent = draw;
+      busy = false;
+    }
+  }, 130);
+}
+function reset(){ you=cpu=draw=0; ['you','cpu','draw'].forEach(id=>document.getElementById(id).textContent=0); document.getElementById('msg').textContent='اختار حركتك'; document.getElementById('hYou').textContent=document.getElementById('hCpu').textContent='❓'; }
+</script>
+</body>
+</html>
